@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaier99% In Thoughts</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #fbfbfb; --surface: #ffffff; --text: #0a0a0a; --text-2: #404040; --text-3: #737373;
+    --border: #e8e8e8; --border-2: #d4d4d4; --accent: #2563eb; --accent-hover: #1d4ed8;
+    --ok: #16a34a; --warn: #ca8a04; --bad: #dc2626;
+  }
+  [data-theme="dark"] {
+    --bg: #0a0a0a; --surface: #141414; --text: #f5f5f5; --text-2: #c4c4c4; --text-3: #8a8a8a;
+    --border: #262626; --border-2: #3a3a3a; --accent: #60a5fa; --accent-hover: #93c5fd;
+    --ok: #4ade80; --warn: #facc15; --bad: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.6; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace; letter-spacing: 0; }
+
+  /* progress bar */
+  .progress-bar { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 100; pointer-events: none; transition: width 0.1s linear; display: none; }
+  body.show-progress .progress-bar { display: block; }
+
+  /* header */
+  header { border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 50; }
+  .header-row { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; gap: 12px; }
+  .logo { font-size: 15px; font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -0.02em; white-space: nowrap; }
+  .logo .pct { color: var(--text-3); font-weight: 500; }
+  nav.main-nav { display: flex; gap: 22px; align-items: center; }
+  nav.main-nav a { font-size: 14px; color: var(--text-3); text-decoration: none; padding: 4px 0; position: relative; }
+  nav.main-nav a:hover { color: var(--text); }
+  nav.main-nav a.active { color: var(--text); font-weight: 500; }
+  nav.main-nav a.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--text); border-radius: 1px; }
+  .header-actions { display: flex; gap: 6px; align-items: center; }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text-2); cursor: pointer; font-size: 15px; font-family: inherit; transition: all 0.15s; }
+  .icon-btn:hover { border-color: var(--text-3); color: var(--text); }
+
+  main { padding: 48px 0 80px; }
+
+  /* home */
+  .home .intro { font-size: 44px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 32px; max-width: 620px; }
+  .home .sub { font-size: 18px; color: var(--text-2); margin-bottom: 16px; max-width: 600px; line-height: 1.55; }
+  .home p { color: var(--text-2); margin-bottom: 16px; max-width: 600px; }
+  .topics { margin: 40px 0; padding: 24px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .topics-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 16px; font-weight: 500; font-family: ui-monospace, monospace; }
+  .topic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 32px; }
+  .topic-title { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .topic-desc { font-size: 14px; color: var(--text-3); line-height: 1.5; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 32px 0; }
+  .stat { background: var(--surface); padding: 18px; text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; font-family: ui-monospace, monospace; }
+
+  .latest-cta { margin-top: 40px; }
+  .latest-cta .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 10px; font-family: ui-monospace, monospace; font-weight: 500; }
+  .latest-cta .cta { display: inline-block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); text-decoration: none; border-bottom: 2px solid var(--text); padding-bottom: 3px; }
+  .latest-cta .cta:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* sources */
+  .sources-intro h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 16px; }
+  .sources-intro p { color: var(--text-2); margin-bottom: 12px; max-width: 600px; }
+  .sources-intro p:last-child { margin-bottom: 0; }
+  .toc { margin: 32px 0 48px; padding: 20px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 14px; }
+  .toc a { color: var(--text-2); text-decoration: none; padding: 2px 0; transition: color 0.15s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.active { color: var(--accent); font-weight: 500; }
+  .toc a span { color: var(--text-3); margin-right: 6px; font-family: ui-monospace, monospace; font-size: 12px; }
+  .toc a.active span { color: var(--accent); }
+
+  .src-section { margin-bottom: 56px; scroll-margin-top: 80px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; }
+  .sec-num { font-family: ui-monospace, monospace; font-size: 13px; color: var(--text-3); letter-spacing: 0; }
+  .sec-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+  .sec-sub { font-size: 14.5px; color: var(--text-3); margin: -10px 0 20px 34px; line-height: 1.5; max-width: 580px; }
+
+  .paper { padding: 20px 0; border-top: 1px solid var(--border); }
+  .paper:first-of-type { border-top: none; padding-top: 8px; }
+  .paper-type { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-3); margin-bottom: 6px; }
+  .paper-type.main { color: var(--accent); font-weight: 600; }
+  .paper h3 { font-size: 16.5px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.4; margin-bottom: 4px; }
+  .paper .byline, .paper .venue { font-size: 13.5px; color: var(--text-3); margin-bottom: 2px; line-height: 1.5; }
+  .paper .venue { margin-bottom: 10px; }
+  .paper p { font-size: 15px; color: var(--text-2); line-height: 1.65; margin-bottom: 8px; max-width: 620px; }
+  .paper p:last-child { margin-bottom: 0; }
+  .paper .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+  .paper .links a { font-family: ui-monospace, monospace; font-size: 13px; color: var(--accent); letter-spacing: 0; }
+  .paper .links a::after { content: " →"; }
+
+  .rewrite { margin-top: 12px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); font-size: 14.5px; color: var(--text-2); line-height: 1.6; max-width: 620px; }
+  .rewrite .qlabel { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-3); margin-bottom: 4px; display: block; }
+
+  .status { display: inline-block; font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 3px; margin-bottom: 8px; }
+  .status.ok { color: var(--ok); background: rgba(22, 163, 74, 0.08); }
+  .status.warn { color: var(--warn); background: rgba(202, 138, 4, 0.08); }
+  .status.bad { color: var(--bad); background: rgba(220, 38, 38, 0.08); }
+  [data-theme="dark"] .status.ok { background: rgba(74, 222, 128, 0.12); }
+  [data-theme="dark"] .status.warn { background: rgba(250, 204, 21, 0.12); }
+  [data-theme="dark"] .status.bad { background: rgba(248, 113, 113, 0.12); }
+
+  .conf-list { list-style: none; border-top: 1px solid var(--border); }
+  .conf-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .conf-list .name { font-weight: 500; }
+  .conf-list .verdict { font-family: ui-monospace, monospace; font-size: 13px; }
+  .conf-list .verdict.ok { color: var(--ok); }
+  .conf-list .verdict.warn { color: var(--warn); }
+  .conf-list .verdict.bad { color: var(--bad); }
+
+  .src-card { display: block; padding: 22px 0; border-top: 1px solid var(--border); text-decoration: none; color: inherit; }
+  .src-card:first-child { border-top: none; }
+  .src-card:hover { text-decoration: none; }
+  .src-card h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; transition: color 0.15s; }
+  .src-card:hover h3 { color: var(--accent); }
+  .src-card p { font-size: 14.5px; color: var(--text-3); line-height: 1.55; max-width: 600px; }
+  .src-card .meta { font-family: ui-monospace, monospace; font-size: 12px; color: var(--text-3); margin-top: 8px; }
+
+  /* reading time badge */
+  .reading-time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--text-3); margin-top: 8px; }
+
+  /* community */
+  .post { padding: 26px 0; border-top: 1px solid var(--border); }
+  .post:first-child { border-top: none; }
+  .post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .badge { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 3px; background: rgba(37, 99, 235, 0.08); color: var(--accent); }
+  .badge.peek { background: rgba(202, 138, 4, 0.10); color: var(--warn); }
+  .badge.pin { background: rgba(0, 0, 0, 0.05); color: var(--text-2); }
+  .badge.sched { background: rgba(22, 163, 74, 0.08); color: var(--ok); }
+  [data-theme="dark"] .badge { background: rgba(96, 165, 250, 0.15); }
+  [data-theme="dark"] .badge.peek { background: rgba(250, 204, 21, 0.15); }
+  [data-theme="dark"] .badge.pin { background: rgba(255, 255, 255, 0.1); }
+  [data-theme="dark"] .badge.sched { background: rgba(74, 222, 128, 0.15); }
+  .post-date { font-size: 13px; color: var(--text-3); font-family: ui-monospace, monospace; }
+  .post h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; margin-bottom: 10px; }
+  .post h2 a { color: var(--text); text-decoration: none; }
+  .post h2 a:hover { color: var(--accent); }
+  .post-body { font-size: 15px; color: var(--text-2); line-height: 1.65; max-width: 620px; }
+  .post-body p { margin-bottom: 10px; }
+  .post-body p:last-child { margin-bottom: 0; }
+  .post-media { margin: 16px 0 0; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); max-width: 620px; }
+  .post-media img { display: block; width: 100%; height: auto; }
+  .post-media iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+  .post-actions { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+  .action-btn { display: inline-flex; align-items: center; gap: 5px; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text-2); padding: 5px 10px; cursor: pointer; transition: all 0.15s; }
+  .action-btn:hover { border-color: var(--text-3); color: var(--text); }
+  .action-btn.liked { border-color: var(--bad); color: var(--bad); }
+  .action-btn.saved { border-color: var(--accent); color: var(--accent); }
+  .post-perma { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-3); text-decoration: none; margin-left: auto; }
+  .post-perma:hover { color: var(--accent); }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+  .tag-chip { display: inline-block; font-family: ui-monospace, monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--text-2); text-decoration: none; }
+  .tag-chip:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+  /* poll */
+  .poll { margin-top: 18px; max-width: 620px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 16px; }
+  .poll-q { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .poll-opt { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--border); background: var(--bg); border-radius: 5px; padding: 9px 12px; margin-bottom: 8px; font-family: inherit; font-size: 14px; color: var(--text); cursor: pointer; overflow: hidden; transition: border-color 0.15s; }
+  .poll-opt:hover:not(:disabled) { border-color: var(--border-2); }
+  .poll-opt:disabled { cursor: default; }
+  .poll-opt.voted { border-color: var(--accent); }
+  .poll-bar { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(37, 99, 235, 0.10); transition: width 0.45s cubic-bezier(0.2, 0.7, 0.3, 1); }
+  [data-theme="dark"] .poll-bar { background: rgba(96, 165, 250, 0.18); }
+  .poll-label, .poll-pct { position: relative; }
+  .poll-pct { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-3); }
+  .poll-meta { font-size: 12.5px; color: var(--text-3); font-family: ui-monospace, monospace; margin-top: 2px; }
+
+  /* comments */
+  .comments { margin-top: 24px; max-width: 620px; }
+  .comments-head { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .comment { padding: 14px 0; border-top: 1px solid var(--border); }
+  .comment-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  .comment-author { font-size: 14px; font-weight: 600; }
+  .comment-date { font-size: 12px; color: var(--text-3); font-family: ui-monospace, monospace; }
+  .comment-body { font-size: 14.5px; color: var(--text-2); line-height: 1.6; }
+  .comment-form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+  /* search */
+  .search-box { margin: 24px 0; }
+  .search-input-wrap { position: relative; }
+  .search-input-wrap input { padding-left: 38px; font-size: 16px; padding-top: 12px; padding-bottom: 12px; }
+  .search-input-wrap::before { content: "⌕"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 18px; pointer-events: none; }
+  .search-section-head { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin: 24px 0 10px; font-family: ui-monospace, monospace; font-weight: 500; }
+  .search-result { display: block; padding: 14px 0; border-top: 1px solid var(--border); text-decoration: none; color: inherit; }
+  .search-result:first-child { border-top: none; }
+  .search-result:hover h3 { color: var(--accent); }
+  .search-result h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; transition: color 0.15s; }
+  .search-result p { font-size: 14px; color: var(--text-3); }
+  .search-result mark { background: rgba(37, 99, 235, 0.15); color: var(--text); padding: 0 2px; border-radius: 2px; }
+  [data-theme="dark"] .search-result mark { background: rgba(96, 165, 250, 0.25); }
+
+  /* related */
+  .related { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .related-head { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 12px; font-family: ui-monospace, monospace; font-weight: 500; }
+
+  /* 404 */
+  .not-found { text-align: center; padding: 80px 0; }
+  .not-found h1 { font-size: 72px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; margin-bottom: 16px; }
+  .not-found p { color: var(--text-3); margin-bottom: 24px; }
+
+  /* back to top */
+  .back-to-top { position: fixed; bottom: 24px; right: 24px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); cursor: pointer; font-size: 16px; font-family: inherit; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 90; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+  .back-to-top.show { opacity: 1; pointer-events: auto; }
+  .back-to-top:hover { border-color: var(--text-3); }
+
+  /* admin */
+  .card { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+  .field { display: block; margin-bottom: 14px; }
+  .field > span { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 5px; font-family: ui-monospace, monospace; }
+  input[type=text], input[type=email], input[type=password], input[type=url], input[type=number], input[type=datetime-local], input[type=search], textarea, select { width: 100%; font-family: inherit; font-size: 14px; color: var(--text); background: var(--bg); border: 1px solid var(--border-2); border-radius: 5px; padding: 9px 11px; outline: none; }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 78px; line-height: 1.5; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 14px; font-weight: 500; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); border-radius: 5px; padding: 8px 14px; cursor: pointer; transition: all 0.15s; }
+  .btn:hover { border-color: var(--text-3); }
+  .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn.primary:hover { opacity: 0.88; }
+  .btn.danger { color: var(--bad); border-color: rgba(220, 38, 38, 0.3); }
+  .btn.danger:hover { background: rgba(220, 38, 38, 0.06); }
+  .btn.mini { font-size: 12px; padding: 3px 9px; }
+  .ed-block { border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 12px; background: var(--bg); }
+  .ed-block-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .ed-paper { border: 1px dashed var(--border-2); border-radius: 5px; padding: 12px; margin-bottom: 10px; background: var(--surface); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 180px; }
+  .admin-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .admin-tabs button { font-family: inherit; font-size: 13px; border: 1px solid var(--border-2); background: var(--bg); color: var(--text-2); border-radius: 5px; padding: 6px 13px; cursor: pointer; }
+  .admin-tabs button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .admin-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .admin-bar h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 24px; }
+  .admin-stat { border: 1px solid var(--border); border-radius: 6px; padding: 14px; background: var(--surface); }
+  .admin-stat-num { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .admin-stat-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-top: 6px; font-family: ui-monospace, monospace; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 14px; }
+  .check input { width: auto; }
+  .hint { font-size: 13px; color: var(--text-3); line-height: 1.55; margin-bottom: 14px; }
+  .kbd { font-family: ui-monospace, monospace; font-size: 12px; background: var(--bg); border: 1px solid var(--border-2); border-radius: 3px; padding: 1px 5px; }
+
+  /* toast */
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 6px; font-size: 14px; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 200; max-width: 90vw; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* loading / empty */
+  .empty { padding: 40px 0; color: var(--text-3); font-size: 15px; }
+  .loading { padding: 60px 0; color: var(--text-3); font-size: 14px; font-family: ui-monospace, monospace; }
+
+  /* footer */
+  footer { border-top: 1px solid var(--border); padding: 24px 0 48px; font-size: 13.5px; color: var(--text-3); }
+  footer p { margin-bottom: 4px; }
+  footer a { color: var(--text-3); }
+  footer a:hover { color: var(--text); }
+
+  /* print */
+  @media print {
+    header, footer, .toc, .back-to-top, .progress-bar, .post-perma, .post-actions, .comments, button, .links, .admin-bar, .header-actions { display: none !important; }
+    body { background: white !important; color: black !important; font-size: 11pt; }
+    .container { max-width: none; padding: 0; }
+    .paper { break-inside: avoid; }
+    a { color: black; text-decoration: underline; }
+  }
+
+  @media (max-width: 560px) {
+    .home .intro { font-size: 34px; }
+    .topic-grid { grid-template-columns: 1fr; }
+    .sec-sub { margin-left: 0; margin-top: 8px; }
+    .sec-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .conf-list li { flex-direction: column; gap: 2px; }
+    nav.main-nav { gap: 14px; }
+    nav.main-nav a { font-size: 13px; }
+    .icon-btn { width: 28px; height: 28px; font-size: 13px; }
+    .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress-bar"></div>
+
+<header>
+  <div class="container">
+    <div class="header-row">
+      <a href="#/" class="logo">Kaier<span class="pct">99%</span> In Thoughts</a>
+      <nav class="main-nav">
+        <a href="#/" data-nav="home">Home</a>
+        <a href="#/sources" data-nav="sources">Sources</a>
+        <a href="#/community" data-nav="community">Community</a>
+        <a href="#/saved" data-nav="saved">Saved</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" data-act="open-search" title="Search (/)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+        <button class="icon-btn" data-act="toggle-theme" title="Toggle theme" id="theme-btn">☾</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="app">
+  <p class="loading">Loading…</p>
+</main>
+
+<footer>
+  <div class="container">
+    <p>Kaier99% In Thoughts · science, curiosity, and a little "wait, what?"</p>
+    <p>Last updated November 2026 · <a href="#/admin">admin</a></p>
+  </div>
+</footer>
+
+<button class="back-to-top" id="back-to-top" title="Back to top">↑</button>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const SUPABASE_URL      = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";
+const USE_SUPABASE = !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR-ANON-KEY");
+const supa = USE_SUPABASE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const DEFAULT_LOCAL_PASS = "Kaier-9f3Qx2#Lm7Vb";
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16); }));
+const fmtDate = d => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const para = txt => String(txt || "").split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+const youtubeId = url => { if (!url) return null; const m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
+const parseLinks = text => String(text || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => { const [label, ...rest] = l.split("|"); return { label: (label || "").trim() || "link", url: rest.join("|").trim() || "#" }; });
+const linksToText = links => (links || []).map(l => `${l.label} | ${l.url}`).join("\n");
+const readingTime = text => { const words = String(text || "").split(/\s+/).filter(Boolean).length; return Math.max(1, Math.round(words / 200)); };
+const highlight = (text, q) => { const safe = esc(text); if (!q) return safe; const qEsc = esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); const re = new RegExp(`(${qEsc})`, "gi"); return safe.replace(re, "<mark>$1</mark>"); };
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove("show"), 2400); }
+
+function getVoterKey() { let k = localStorage.getItem("kaier.voter"); if (!k) { k = uid(); localStorage.setItem("kaier.voter", k); } return k; }
+function setByPath(obj, path, value) { const keys = path.split("."); let cur = obj; for (let i = 0; i < keys.length - 1; i++) cur = cur[keys[i]]; cur[keys[keys.length - 1]] = value; }
+function isTyping(el) { return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable); }
+
+/* local-only user state */
+const localState = {
+  likes: () => JSON.parse(localStorage.getItem("kaier.likes") || "[]"),
+  saveLikes: a => localStorage.setItem("kaier.likes", JSON.stringify(a)),
+  bookmarks: () => JSON.parse(localStorage.getItem("kaier.bookmarks") || "[]"),
+  saveBookmarks: a => localStorage.setItem("kaier.bookmarks", JSON.stringify(a)),
+  comments: () => JSON.parse(localStorage.getItem("kaier.comments") || "{}"),
+  saveComments: c => localStorage.setItem("kaier.comments", JSON.stringify(c))
+};
+
+/* ============================================================
+   SEED (blueberry page + sample post)
+   ============================================================ */
+const BLUEBERRY = {
+  slug: "why-blueberries-arent-blue",
+  title: "Why Blueberries Aren't Actually Blue",
+  subtitle: "Everything I read while making the blueberry video. In order, so you can follow along with the video.",
+  video_url: "", published: true,
+  content: {
+    note: "Original papers are linked where I could find them. If I got something wrong, it's written down in section 08.",
+    sections: [
+      { title: "The main paper", subtitle: "If you only read one thing on this page, read this.", papers: [{ type: "peer-reviewed", main: true, title: "Self-assembled, disordered structural color from fruit wax bloom", byline: "Middleton, Tunstad, Knapp, Winters, McCallum, Whitney", venue: "Science Advances, 2024 · doi:10.1126/sciadv.adk4219", note: "The paper the whole video is based on. They found the blue comes from the wax, not a pigment. They also recreated the effect in the lab, which is the part that made me trust it.", links: [{ label: "read the paper", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10849586/" }, { label: "pubmed", url: "https://pubmed.ncbi.nlm.nih.gov/38330016/" }] }] },
+      { title: "Pigments", subtitle: "The part everyone assumes is the answer.", papers: [{ title: "HPLC analysis of anthocyanins in bilberries, blueberries, and their juices", venue: "Journal of Food Science, 2012", note: "Where I got the pigment names from.", links: [{ label: "pubmed", url: "https://pubmed.ncbi.nlm.nih.gov/20931601/" }] }, { title: "Anthocyanin structure and pH-dependent extraction from blueberries", venue: "2021", note: 'Shows why the color changes with pH. That\'s the "not little packets of blue paint" bit.', links: [{ label: "read the paper", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8000843/" }] }] },
+      { title: "The waxy bloom", subtitle: "That dusty coating you thought was dirt. It's the whole answer.", papers: [{ title: "Effects of cuticular wax on the postharvest quality of blueberry fruit", byline: "Chu et al.", venue: "Food Chemistry, 2018", note: 'The "wax protects the fruit" claim comes from here.', links: [{ label: "pubmed", url: "https://pubmed.ncbi.nlm.nih.gov/27765249/" }] }, { title: "Cuticular waxes affect fruit surface color in blueberries", byline: "Yan, Dossett, Castellarin", venue: "Plants, People, Planet, 2023", note: "Wax composition affects how light or dark the surface looks. Independent of the 2024 paper.", links: [{ label: "read the paper", url: "https://nph.onlinelibrary.wiley.com/doi/10.1002/ppp3.10368" }] }, { title: "Chemical composition and morphology of blueberry wax", byline: "Chu et al.", venue: "2017", note: "What the wax is actually made of.", links: [{ label: "pubmed", url: "https://pubmed.ncbi.nlm.nih.gov/28873622/" }] }, { title: "Wax and water loss in blueberries", byline: "Yan, Castellarin", venue: "2022", note: "More on the wax-as-protection angle.", links: [{ label: "doi", url: "https://doi.org/10.1016/j.postharvbio.2022.111907" }] }, { title: "Blueberry wax biosynthesis", venue: "2024", note: "How the plant builds the wax at a molecular level.", links: [{ label: "read the paper", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10923646/" }] }, { title: "How plant wax structures form", byline: "Koch, Ensikat", venue: "2008", note: "Wax self-assembly on plant surfaces. General context.", links: [{ label: "pubmed", url: "https://pubmed.ncbi.nlm.nih.gov/18187332/" }] }, { title: "Wax self-assembly", byline: "Koch et al.", venue: "2004", note: "The mechanism behind why wax forms the shapes it does.", links: [{ label: "doi", url: "https://doi.org/10.1093/jxb/erh077" }] }, { title: "Revisiting plant cuticle biophysics", venue: "2024", note: "Broader physics of plant cuticles.", links: [{ label: "doi", url: "https://doi.org/10.1111/nph.20009" }] }] },
+      { title: "Structural color", subtitle: "Color without pigment. Physics instead of chemistry.", papers: [{ type: "main paper again", main: true, title: "Self-assembled, disordered structural color from fruit wax bloom", venue: "Science Advances, 2024", note: "Where the electron microscope images and light scattering stuff comes from. One thing I missed — the wax structures are all different shapes. Rings, rods, slabs, tubes. The disorder is kind of the whole point.", links: [{ label: "read the paper", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10849586/" }] }, { title: "Mechanisms of structural colour in the Morpho butterfly", venue: "Proc. Royal Society B, 2002", note: "Where the butterfly comparison comes from.", links: [{ label: "read the paper", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1691047/" }] }, { title: "Structural colors from Morpho peleides butterfly wing scales", venue: "Journal of Applied Physics, 2009", note: "More detail on the butterfly, in case the first one wasn't enough.", links: [{ label: "doi", url: "https://doi.org/10.1063/1.3239513" }] }] },
+      { title: "Light and optics", subtitle: "The section where I have to eat some humble pie.", papers: [{ type: "the oil thing", main: true, title: "Main paper — methods section", venue: "Science Advances, 2024", note: 'They used oil to match the wax\'s refractive index, so the wax "disappears" from the light\'s point of view. They used chloroform to actually dissolve it. I mixed those two up — see section 08.', links: [{ label: "read the paper", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10849586/" }] }, { title: "Main paper — optics section", venue: "Supplementary", note: "The scattering comes from randomly arranged particles. Not a neat pattern like the Morpho butterfly, not a thin film like a soap bubble. Disordered scattering.", links: [] }] },
+      { title: "Birds", subtitle: 'The "berry is basically a delivery service for the plant" section.', papers: [{ title: "Ultraviolet reflection of berries attracts foraging birds: redwings and bilberries", venue: "Proc. Royal Society B, 1999", note: 'The closest thing to a real test of the "birds like the UV ones" idea. Adult redwings preferred UV-reflecting bilberries when UV light was on. Caveats: bilberries, not blueberries, and young birds didn\'t show the preference.', links: [{ label: "read the paper", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1690328/" }] }, { title: "Ultraviolet vision in birds: the importance of transparent eye media", venue: "Proc. Royal Society B, 2014", note: "Not all birds see UV the same way. Some see UV, some see violet.", links: [{ label: "doi", url: "https://doi.org/10.1098/rspb.2013.2209" }] }, { title: "The role of detectability in the evolution of avian-dispersed fruit color", venue: "2022", note: "How fruit color relates to whether a bird can actually spot the fruit.", links: [{ label: "pubmed", url: "https://pubmed.ncbi.nlm.nih.gov/35381423/" }] }, { title: "Are fruit colors adapted to consumer vision, and are birds equally efficient at detecting colorful signals?", venue: "2009", note: "UV sensitivity doesn't automatically make every fruit pop against the background.", links: [{ label: "pubmed", url: "https://pubmed.ncbi.nlm.nih.gov/19296489/" }] }, { title: "Whether fruit colours evolved to be detectable to birds", byline: "Tedore et al.", venue: "2022", note: "Direct test of the detectability idea.", links: [{ label: "pubmed", url: "https://pubmed.ncbi.nlm.nih.gov/35381423/" }] }] },
+      { title: "Further reading", subtitle: "The accessible stuff, if you don't want to read a full paper.", papers: [{ title: "Fruity blues", byline: "Bart Verberck", venue: "Nature Physics, 2024", note: "Short write-up of the paper. Good if you don't want to read the whole thing.", links: [{ label: "doi", url: "https://doi.org/10.1038/s41567-024-02450-y" }] }, { title: "It's the wax: blue fruits get their hue from their coating's crystalline structure", venue: "C&EN, 2024", note: "Accessible article version. Good to send to someone who won't read a paper.", links: [{ label: "read the article", url: "https://cen.acs.org/materials/coatings/its-wax-blue-fruits-get-their-hue-from-their-coating-crystalline-structure/102/web/2024/02" }] }] },
+      { title: "If I could re-record it", subtitle: "After the video went up, I went back through the papers. Here's what I'd say differently.", papers: [{ status: "ok", statusLabel: "no notes", title: "The wax is doing the color work", note: "This holds up. It's literally what the paper says." }, { status: "warn", statusLabel: "too strong", title: '"Blueberries contain no blue pigment"', note: "They do have pigments. They just aren't what makes the outside look blue. I should have said the matte-blue look isn't from a pigment.", rewrite: "The intense matte-blue look isn't from a blue pigment. It's the wax coating interacting with light." }, { status: "bad", statusLabel: "actually wrong", title: '"The oil dissolves the wax"', note: "This one's just wrong. The oil matched the wax's refractive index, which made the wax invisible to light. Chloroform was used to actually dissolve the wax. Two different experiments and I mashed them together.", rewrite: "The oil doesn't dissolve the wax. It has a similar refractive index, which stops the light from scattering off the wax the way it normally would." }, { status: "warn", statusLabel: "could be clearer", title: '"The wax scatters blue and UV"', note: "True, but I made it sound like the butterfly thing. It's not. The scattering comes from randomly arranged particles, not a neat ordered pattern." }, { status: "warn", statusLabel: "hypothesis, not fact", title: '"Birds are the target audience"', note: "I said this like it was settled. It's not. The redwing study (section 06) is decent evidence, but it used bilberries and young birds didn't react. Plausible, not proven." }, { status: "warn", statusLabel: "detail I missed", title: "Wax structures aren't all the same", note: "Rings, rods, slabs, tubes. Lots of shapes. I described them like they were one neat structure. The disorder is the whole point of the paper and I undersold it." }] }
+    ],
+    confidence: [{ name: "Pigments", verdict: "ok", label: "confident" }, { name: "Wax", verdict: "ok", label: "confident" }, { name: "Wax removal", verdict: "ok", label: "confident" }, { name: "Oil experiment", verdict: "bad", label: "got it wrong, fixing" }, { name: "Structural color", verdict: "ok", label: "very confident" }, { name: "Electron microscopy", verdict: "ok", label: "confident" }, { name: "Blue & UV scattering", verdict: "ok", label: "confident" }, { name: "Evolutionary story", verdict: "warn", label: "still being tested" }, { name: "Bird attraction", verdict: "warn", label: "some evidence" }]
+  }
+};
+
+/* ============================================================
+   BACKENDS
+   ============================================================ */
+const LS_DB = "kaier.db.v1";
+
+const localApi = {
+  db: null,
+  load() {
+    if (!this.db) {
+      try { this.db = JSON.parse(localStorage.getItem(LS_DB)); } catch (e) { this.db = null; }
+      if (!this.db) { this.db = this.seed(); this.save(); }
+      // migrate
+      this.db.posts = (this.db.posts || []).map(p => ({ ...p, tags: p.tags || [], publish_at: p.publish_at || null }));
+    }
+    return this.db;
+  },
+  save() { localStorage.setItem(LS_DB, JSON.stringify(this.db)); },
+  seed() {
+    const now = Date.now();
+    const postId = uid(), pollId = uid();
+    return {
+      posts: [{ id: postId, kind: "announcement", title: "New video is up: Why Blueberries Aren't Actually Blue", body: "Took me three weeks and about forty papers. The sources page is live with every single one of them, including the two things I got wrong.\n\nNext video is about something that's been sitting in my notes for months. Sneak peek below.", image_url: "", video_url: "", pinned: true, published: true, tags: ["blueberry", "structural-color"], publish_at: null, created_at: new Date(now - 86400000 * 2).toISOString() }],
+      polls: [{ id: pollId, post_id: postId, question: "What should the next video be about?", closes_at: null, created_at: new Date(now - 86400000 * 2).toISOString() }],
+      poll_options: [{ id: uid(), poll_id: pollId, label: "Why the sky is blue (but not on Mars)", position: 0 }, { id: uid(), poll_id: pollId, label: "The weird physics of soap bubbles", position: 1 }, { id: uid(), poll_id: pollId, label: "How plants 'talk' to each other", position: 2 }],
+      votes: [], source_pages: [{ id: uid(), ...BLUEBERRY, created_at: new Date(now - 86400000 * 3).toISOString(), updated_at: new Date(now - 86400000 * 3).toISOString() }],
+      admin_pass: DEFAULT_LOCAL_PASS, session: false
+    };
+  },
+  _visible(p) { return p.published && (!p.publish_at || new Date(p.publish_at) <= new Date()); },
+  async listPosts() { return this.load().posts.filter(p => this._visible(p)).sort((a, b) => (b.pinned - a.pinned) || (new Date(b.created_at) - new Date(a.created_at))); },
+  async listAllPosts() { return [...this.load().posts].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)); },
+  async getPost(id) { return this.load().posts.find(p => p.id === id) || null; },
+  async savePost(post) {
+    const db = this.load();
+    if (post.id) { const i = db.posts.findIndex(p => p.id === post.id); if (i > -1) db.posts[i] = { ...db.posts[i], ...post }; }
+    else { post.id = uid(); post.created_at = new Date().toISOString(); db.posts.push(post); }
+    this.save(); return db.posts.find(p => p.id === post.id);
+  },
+  async deletePost(id) {
+    const db = this.load(); db.posts = db.posts.filter(p => p.id !== id);
+    const pollIds = db.polls.filter(p => p.post_id === id).map(p => p.id);
+    db.polls = db.polls.filter(p => p.post_id !== id);
+    db.poll_options = db.poll_options.filter(o => !pollIds.includes(o.poll_id));
+    db.votes = db.votes.filter(v => !pollIds.includes(v.poll_id));
+    // also drop local comments for this post
+    const c = localState.comments(); delete c[id]; localState.saveComments(c);
+    this.save();
+  },
+  async listPolls() {
+    const db = this.load();
+    return db.polls.map(p => ({ ...p, options: db.poll_options.filter(o => o.poll_id === p.id).sort((a, b) => a.position - b.position).map(o => ({ ...o, votes: db.votes.filter(v => v.option_id === o.id).length })) }));
+  },
+  async savePoll(poll) {
+    const db = this.load(); let p;
+    if (poll.id) { p = db.polls.find(x => x.id === poll.id); Object.assign(p, { question: poll.question, closes_at: poll.closes_at || null }); }
+    else { p = { id: uid(), post_id: poll.post_id, question: poll.question, closes_at: poll.closes_at || null, created_at: new Date().toISOString() }; db.polls.push(p); }
+    const keep = (poll.options || []).filter(o => o.id).map(o => o.id);
+    db.poll_options = db.poll_options.filter(o => o.poll_id !== p.id || keep.includes(o.id));
+    db.votes = db.votes.filter(v => v.poll_id !== p.id || keep.includes(v.option_id));
+    (poll.options || []).forEach((o, i) => { if (o.id) { const ex = db.poll_options.find(x => x.id === o.id); if (ex) { ex.label = o.label; ex.position = i; } } else db.poll_options.push({ id: uid(), poll_id: p.id, label: o.label, position: i }); });
+    this.save(); return p;
+  },
+  async deletePoll(id) { const db = this.load(); db.polls = db.polls.filter(p => p.id !== id); db.poll_options = db.poll_options.filter(o => o.poll_id !== id); db.votes = db.votes.filter(v => v.poll_id !== id); this.save(); },
+  async castVote(pollId, optionId, voterKey) {
+    const db = this.load(); const poll = db.polls.find(p => p.id === pollId);
+    if (!poll) throw new Error("Poll not found");
+    if (poll.closes_at && new Date(poll.closes_at) < new Date()) throw new Error("This poll is closed");
+    const ex = db.votes.find(v => v.poll_id === pollId && v.voter_key === voterKey);
+    if (ex) ex.option_id = optionId; else db.votes.push({ id: uid(), poll_id: pollId, option_id: optionId, voter_key: voterKey, created_at: new Date().toISOString() });
+    this.save();
+  },
+  async listSources() { return this.load().source_pages.filter(s => s.published).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)); },
+  async listAllSources() { return [...this.load().source_pages].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)); },
+  async getSource(slug) { return this.load().source_pages.find(s => s.slug === slug) || null; },
+  async saveSource(sp) {
+    const db = this.load();
+    const clean = { slug: sp.slug.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), title: sp.title, subtitle: sp.subtitle || "", video_url: sp.video_url || "", content: sp.content || {}, published: sp.published !== false };
+    if (sp.id) { const i = db.source_pages.findIndex(s => s.id === sp.id); if (i > -1) db.source_pages[i] = { ...db.source_pages[i], ...clean, updated_at: new Date().toISOString() }; this.save(); return db.source_pages[i]; }
+    const row = { id: uid(), ...clean, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+    db.source_pages.push(row); this.save(); return row;
+  },
+  async deleteSource(id) { const db = this.load(); db.source_pages = db.source_pages.filter(s => s.id !== id); this.save(); },
+  /* comments (local-only) */
+  async listComments(postId) { const all = localState.comments(); return (all[postId] || []).slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)); },
+  async addComment(postId, author, body) { const all = localState.comments(); if (!all[postId]) all[postId] = []; const c = { id: uid(), author, body, created_at: new Date().toISOString() }; all[postId].push(c); localState.saveComments(all); return c; },
+  async deleteComment(id) { const all = localState.comments(); for (const k in all) all[k] = all[k].filter(c => c.id !== id); localState.saveComments(all); },
+  async listAllComments() { const all = localState.comments(); const flat = []; for (const k in all) for (const c of all[k]) flat.push({ ...c, post_id: k }); return flat.sort((a, b) => new Date(b.created_at) - new Date(a.created_at)); },
+  /* auth */
+  async getSession() { return this.load().session ? { email: "local@admin" } : null; },
+  async signIn(_e, pw) { const db = this.load(); if (pw !== db.admin_pass) throw new Error("Wrong passcode"); db.session = true; this.save(); return { email: "local@admin" }; },
+  async signOut() { const db = this.load(); db.session = false; this.save(); },
+  async changePassword(np) { const db = this.load(); db.admin_pass = np; this.save(); }
+};
+
+const supaApi = {
+  _visFilter: () => { const now = new Date().toISOString(); return `publish_at.is.null,publish_at.lte.${now}`; },
+  async listPosts() {
+    const { data, error } = await supa.from("posts").select("*").eq("published", true).or(this._visFilter()).order("pinned", { ascending: false }).order("created_at", { ascending: false });
+    if (error) throw error; return data;
+  },
+  async listAllPosts() { const { data, error } = await supa.from("posts").select("*").order("created_at", { ascending: false }); if (error) throw error; return data; },
+  async getPost(id) { const { data, error } = await supa.from("posts").select("*").eq("id", id).maybeSingle(); if (error) throw error; return data; },
+  async savePost(post) { const { data, error } = await supa.from("posts").upsert(post).select().single(); if (error) throw error; return data; },
+  async deletePost(id) { const { error } = await supa.from("posts").delete().eq("id", id); if (error) throw error; },
+  async listPolls() {
+    const { data: polls, error } = await supa.from("polls").select("id, post_id, question, closes_at, created_at, poll_options(id, label, position)").order("created_at", { ascending: false });
+    if (error) throw error;
+    const { data: res } = await supa.from("poll_results").select("option_id, votes");
+    const counts = {}; (res || []).forEach(r => { counts[r.option_id] = r.votes; });
+    return (polls || []).map(p => ({ ...p, options: (p.poll_options || []).sort((a, b) => a.position - b.position).map(o => ({ ...o, votes: counts[o.id] || 0 })) }));
+  },
+  async savePoll(poll) {
+    const row = { post_id: poll.post_id, question: poll.question, closes_at: poll.closes_at || null };
+    if (poll.id) row.id = poll.id;
+    const { data: saved, error } = await supa.from("polls").upsert(row).select().single();
+    if (error) throw error;
+    const { data: ex } = await supa.from("poll_options").select("id").eq("poll_id", saved.id);
+    const keep = (poll.options || []).filter(o => o.id).map(o => o.id);
+    const del = (ex || []).map(e => e.id).filter(id => !keep.includes(id));
+    if (del.length) await supa.from("poll_options").delete().in("id", del);
+    for (let i = 0; i < (poll.options || []).length; i++) { const o = poll.options[i]; const opt = { poll_id: saved.id, label: o.label, position: i }; if (o.id) opt.id = o.id; await supa.from("poll_options").upsert(opt); }
+    return saved;
+  },
+  async deletePoll(id) { const { error } = await supa.from("polls").delete().eq("id", id); if (error) throw error; },
+  async castVote(pollId, optionId, voterKey) { const { error } = await supa.rpc("cast_vote", { p_poll: pollId, p_option: optionId, p_voter: voterKey }); if (error) throw error; },
+  async listSources() { const { data, error } = await supa.from("source_pages").select("*").eq("published", true).order("created_at", { ascending: false }); if (error) throw error; return data; },
+  async listAllSources() { const { data, error } = await supa.from("source_pages").select("*").order("created_at", { ascending: false }); if (error) throw error; return data; },
+  async getSource(slug) { const { data, error } = await supa.from("source_pages").select("*").eq("slug", slug).maybeSingle(); if (error) throw error; return data; },
+  async saveSource(sp) {
+    const row = { slug: String(sp.slug || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), title: sp.title, subtitle: sp.subtitle || "", video_url: sp.video_url || "", content: sp.content || {}, published: sp.published !== false };
+    if (sp.id) row.id = sp.id;
+    const { data, error } = await supa.from("source_pages").upsert(row).select().single();
+    if (error) throw error; return data;
+  },
+  async deleteSource(id) { const { error } = await supa.from("source_pages").delete().eq("id", id); if (error) throw error; },
+  async listComments(postId) { const { data, error } = await supa.from("comments").select("*").eq("post_id", postId).eq("approved", true).order("created_at"); if (error) throw error; return data || []; },
+  async addComment(postId, author, body) { const { data, error } = await supa.from("comments").insert({ post_id: postId, author, body }).select().single(); if (error) throw error; return data; },
+  async deleteComment(id) { const { error } = await supa.from("comments").delete().eq("id", id); if (error) throw error; },
+  async listAllComments() { const { data, error } = await supa.from("comments").select("*").order("created_at", { ascending: false }); if (error) throw error; return data || []; },
+  async getSession() { const { data } = await supa.auth.getSession(); return data.session ? { email: data.session.user.email } : null; },
+  async signIn(email, pw) { const { data, error } = await supa.auth.signInWithPassword({ email, password: pw }); if (error) throw error; return { email: data.user.email }; },
+  async signOut() { await supa.auth.signOut(); },
+  async changePassword(np) { const { error } = await supa.auth.updateUser({ password: np }); if (error) throw error; }
+};
+
+const api = USE_SUPABASE ? supaApi : localApi;
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const app = $("#app");
+const state = { session: null, polls: [], adminTab: "posts", draft: null, draftType: null, adminPostFilter: "" };
+
+/* ============================================================
+   THEME
+   ============================================================ */
+function applyTheme() {
+  const t = localStorage.getItem("kaier.theme") || "light";
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = $("#theme-btn");
+  if (btn) btn.textContent = t === "dark" ? "☀" : "☾";
+}
+function toggleTheme() {
+  const cur = localStorage.getItem("kaier.theme") || "light";
+  const next = cur === "dark" ? "light" : "dark";
+  localStorage.setItem("kaier.theme", next);
+  applyTheme();
+}
+applyTheme();
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+function currentRoute() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [pathPart, queryPart] = raw.split("?");
+  const parts = pathPart.split("/").filter(Boolean);
+  const query = new URLSearchParams(queryPart || "");
+  return { parts, query };
+}
+
+async function route() {
+  const { parts, query } = currentRoute();
+  const root = parts[0] || "home";
+  document.body.classList.remove("show-progress");
+  $$("nav.main-nav a").forEach(a => {
+    a.classList.toggle("active", a.dataset.nav === root || (root === "home" && a.dataset.nav === "home") || (root === "" && a.dataset.nav === "home"));
+  });
+  app.innerHTML = '<p class="loading">Loading…</p>';
+  window.scrollTo(0, 0);
+  try {
+    if (root === "sources") { if (parts[1]) await renderSourcePage(parts[1]); else await renderSourcesList(); }
+    else if (root === "community") { if (parts[1]) await renderPostPage(parts[1]); else await renderCommunity(); }
+    else if (root === "search") await renderSearch(query.get("q") || "");
+    else if (root === "saved") await renderSaved();
+    else if (root === "admin") await renderAdmin();
+    else if (root === "home" || root === "") await renderHome();
+    else await render404();
+  } catch (err) { console.error(err); app.innerHTML = `<div class="empty">Something went wrong: ${esc(err.message || err)}</div>`; }
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+async function renderHome() {
+  const [sources, posts] = await Promise.all([api.listSources().catch(() => []), api.listPosts().catch(() => [])]);
+  const latest = sources[0];
+  const totalPapers = sources.reduce((a, s) => a + (s.content?.sections || []).reduce((b, sec) => b + (sec.papers || []).length, 0), 0);
+
+  app.innerHTML = `
+    <div class="home">
+      <h1 class="intro">Hey, I'm Kaier. I make videos about the weird stuff.</h1>
+      <p class="sub">Science, curious discoveries, and the kind of things you probably wondered about once and then forgot to look up.</p>
+      <p>Not a scientist. Just someone who got curious, fell down a rabbit hole, and decided to drag you down too.</p>
+      <p>Every video starts with a question. I read the real research, test what I can, and try to explain it without making it feel like homework. Sometimes I get stuff wrong. When I do, I say so — the sources page is where I keep track.</p>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-num">${sources.length}</div><div class="stat-label">Source pages</div></div>
+        <div class="stat"><div class="stat-num">${totalPapers}</div><div class="stat-label">Papers read</div></div>
+        <div class="stat"><div class="stat-num">${posts.length}</div><div class="stat-label">Community posts</div></div>
+      </div>
+
+      <div class="topics">
+        <div class="topics-label">What I make videos about</div>
+        <div class="topic-grid">
+          <div><div class="topic-title">Science &amp; nature</div><div class="topic-desc">Weird biology, strange phenomena, how the world actually works.</div></div>
+          <div><div class="topic-title">Technology</div><div class="topic-desc">New inventions and why they matter.</div></div>
+          <div><div class="topic-title">Everyday mysteries</div><div class="topic-desc">Normal things with weird explanations.</div></div>
+          <div><div class="topic-title">Curious discoveries</div><div class="topic-desc">Paradoxes, misconceptions, facts that make you rethink stuff.</div></div>
+        </div>
+      </div>
+
+      ${latest ? `<div class="latest-cta"><div class="label">Latest source page</div><a href="#/sources/${esc(latest.slug)}" class="cta">${esc(latest.title)} →</a></div>` : ""}
+      <div class="latest-cta"><div class="label">From the community</div><a href="#/community" class="cta">Announcements, sneak peeks &amp; polls →</a></div>
+    </div>`;
+}
+
+/* ============================================================
+   SOURCES
+   ============================================================ */
+async function renderSourcesList() {
+  const pages = await api.listSources();
+  app.innerHTML = `
+    <div class="sources-intro">
+      <h1>Sources</h1>
+      <p>Every paper, article and rabbit hole behind each video. Pick one.</p>
+    </div>
+    <div style="margin-top:32px">
+      ${pages.length ? pages.map(p => {
+        const papers = (p.content?.sections || []).reduce((a, s) => a + (s.papers || []).length, 0);
+        const words = [p.title, p.subtitle, ...(p.content?.sections || []).flatMap(s => [s.title, s.subtitle, ...(s.papers || []).flatMap(x => [x.title, x.note])])].join(" ");
+        return `<a class="src-card" href="#/sources/${esc(p.slug)}">
+          <h3>${esc(p.title)}</h3>
+          <p>${esc(p.subtitle || "")}</p>
+          <div class="meta">${fmtDate(p.created_at)} · ${papers} papers · ${readingTime(words)} min read</div>
+        </a>`;
+      }).join("") : '<div class="empty">No source pages yet.</div>'}
+    </div>`;
+}
+
+function paperHTML(p) {
+  let h = '<div class="paper">';
+  if (p.status) h += `<span class="status ${esc(p.status)}">${esc(p.statusLabel || p.status)}</span>`;
+  if (p.type) h += `<div class="paper-type ${p.main ? "main" : ""}">${esc(p.type)}</div>`;
+  h += `<h3>${esc(p.title || "")}</h3>`;
+  if (p.byline) h += `<div class="byline">${esc(p.byline)}</div>`;
+  if (p.venue) h += `<div class="venue">${esc(p.venue)}</div>`;
+  if (p.note) h += `<p>${esc(p.note)}</p>`;
+  if (p.rewrite) h += `<div class="rewrite"><span class="qlabel">what I'd say now</span>${esc(p.rewrite)}</div>`;
+  const links = (p.links || []).filter(l => l.url);
+  if (links.length) h += `<div class="links">${links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>`;
+  h += "</div>";
+  return h;
+}
+
+async function renderSourcePage(slug) {
+  const sp = await api.getSource(slug);
+  if (!sp) { await render404(); return; }
+  document.body.classList.add("show-progress");
+
+  const c = sp.content || {};
+  const sections = c.sections || [];
+  const confidence = c.confidence || [];
+  const yt = youtubeId(sp.video_url);
+  const words = [sp.title, sp.subtitle, c.note, ...sections.flatMap(s => [s.title, s.subtitle, ...(s.papers || []).flatMap(x => [x.title, x.byline, x.venue, x.note])])].join(" ");
+  const rt = readingTime(words);
+
+  let num = 0;
+  const toc = sections.map(s => { num++; return `<a href="#s${num}"><span>${String(num).padStart(2, "0")}</span>${esc(s.title || "")}</a>`; }).join("");
+  const confId = "s" + (num + 1);
+  const confToc = confidence.length ? `<a href="#${confId}"><span>${String(num + 1).padStart(2, "0")}</span>Confidence</a>` : "";
+
+  let body = ""; num = 0;
+  sections.forEach(s => {
+    num++;
+    body += `<section class="src-section" id="s${num}">
+      <div class="sec-head"><span class="sec-num">${String(num).padStart(2, "0")}</span><h2>${esc(s.title || "")}</h2></div>
+      ${s.subtitle ? `<p class="sec-sub">${esc(s.subtitle)}</p>` : ""}
+      ${(s.papers || []).map(paperHTML).join("")}
+    </section>`;
+  });
+
+  if (confidence.length) {
+    num++;
+    body += `<section class="src-section" id="${confId}">
+      <div class="sec-head"><span class="sec-num">${String(num).padStart(2, "0")}</span><h2>How confident am I</h2></div>
+      <p class="sec-sub">My honest read of each part of the video.</p>
+      <ul class="conf-list">${confidence.map(x => `<li><span class="name">${esc(x.name)}</span><span class="verdict ${esc(x.verdict || "ok")}">${esc(x.label || "")}</span></li>`).join("")}</ul>
+    </section>`;
+  }
+
+  const others = (await api.listSources()).filter(s => s.slug !== slug).slice(0, 2);
+  const related = others.length ? `<div class="related"><div class="related-head">More source pages</div>${others.map(o => `<a class="src-card" href="#/sources/${esc(o.slug)}"><h3>${esc(o.title)}</h3><p>${esc(o.subtitle || "")}</p></a>`).join("")}</div>` : "";
+
+  app.innerHTML = `
+    <div class="sources-intro">
+      <h1>${esc(sp.title)}</h1>
+      ${sp.subtitle ? `<p>${esc(sp.subtitle)}</p>` : ""}
+      ${c.note ? `<p>${esc(c.note)}</p>` : ""}
+      <div class="reading-time">${rt} min read</div>
+      ${yt ? `<div class="post-media" style="margin-top:16px"><iframe src="https://www.youtube.com/embed/${yt}" title="video" allowfullscreen></iframe></div>` : ""}
+      <div class="post-actions"><button class="action-btn" data-act="print-page">Print</button></div>
+    </div>
+    <nav class="toc">${toc}${confToc}</nav>
+    ${body}
+    ${related}
+    <p style="margin-top:24px"><a href="#/sources">← all source pages</a></p>`;
+
+  setupScrollSpy();
+}
+
+function setupScrollSpy() {
+  const tocLinks = $$(".toc a");
+  const sections = $$(".src-section");
+  if (!sections.length) return;
+  const onScroll = () => {
+    const top = window.scrollY + 120;
+    let currentId = null;
+    for (const s of sections) { if (s.offsetTop <= top) currentId = s.id; else break; }
+    tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + currentId));
+  };
+  window.removeEventListener("scroll", onScroll);
+  window.addEventListener("scroll", onScroll);
+  onScroll();
+}
+
+/* ============================================================
+   COMMUNITY
+   ============================================================ */
+function pollHTML(poll) {
+  const myVote = localStorage.getItem("kaier.vote." + poll.id);
+  const total = poll.options.reduce((a, o) => a + o.votes, 0);
+  const closed = poll.closes_at && new Date(poll.closes_at) < new Date();
+  const show = !!myVote || closed;
+  return `<div class="poll" data-poll="${esc(poll.id)}">
+    <div class="poll-q">${esc(poll.question)}</div>
+    ${poll.options.map(o => { const pct = total ? Math.round((o.votes / total) * 100) : 0; return `<button class="poll-opt ${myVote === o.id ? "voted" : ""}" data-act="vote" data-poll="${esc(poll.id)}" data-opt="${esc(o.id)}" ${closed ? "disabled" : ""}><span class="poll-bar" style="width:${show ? pct : 0}%"></span><span class="poll-label">${esc(o.label)}</span><span class="poll-pct">${show ? pct + "%" : ""}</span></button>`; }).join("")}
+    <div class="poll-meta">${total} vote${total === 1 ? "" : "s"}${closed ? " · closed" : ""}${myVote ? " · you voted" : ""}</div>
+  </div>`;
+}
+
+function commentCountFor(postId) {
+  if (USE_SUPABASE) return null; // not loaded in list view
+  const all = localState.comments();
+  return (all[postId] || []).length;
+}
+
+function postHTML(post, poll, single = false, commentCount = null) {
+  const yt = youtubeId(post.video_url);
+  const liked = localState.likes().includes(post.id);
+  const saved = localState.bookmarks().includes(post.id);
+  const tags = post.tags || [];
+  return `<article class="post" data-post-id="${esc(post.id)}">
+    <div class="post-head">
+      <span class="badge ${post.kind === "sneak_peek" ? "peek" : ""}">${post.kind === "sneak_peek" ? "Sneak peek" : "Announcement"}</span>
+      ${post.pinned ? '<span class="badge pin">Pinned</span>' : ""}
+      ${post.publish_at && new Date(post.publish_at) > new Date() ? `<span class="badge sched">Scheduled ${fmtDate(post.publish_at)}</span>` : ""}
+      <span class="post-date">${fmtDate(post.created_at)}</span>
+    </div>
+    <h2>${single ? esc(post.title) : `<a href="#/community/${esc(post.id)}">${esc(post.title)}</a>`}</h2>
+    ${post.body ? `<div class="post-body">${para(post.body)}</div>` : ""}
+    ${yt ? `<div class="post-media"><iframe src="https://www.youtube.com/embed/${yt}" title="video" allowfullscreen></iframe></div>` : ""}
+    ${post.image_url ? `<div class="post-media"><img src="${esc(post.image_url)}" alt=""></div>` : ""}
+    ${tags.length ? `<div class="tags">${tags.map(t => `<a class="tag-chip" href="#/search?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>` : ""}
+    ${poll ? pollHTML(poll) : ""}
+    <div class="post-actions">
+      <button class="action-btn ${liked ? "liked" : ""}" data-act="toggle-like" data-id="${esc(post.id)}">${liked ? "♥" : "♡"} Like</button>
+      <button class="action-btn ${saved ? "saved" : ""}" data-act="toggle-save" data-id="${esc(post.id)}">${saved ? "★" : "☆"} ${saved ? "Saved" : "Save"}</button>
+      <button class="action-btn" data-act="copy-permalink">Copy link</button>
+      ${commentCount !== null ? `<span class="post-date">${commentCount} comment${commentCount === 1 ? "" : "s"}</span>` : ""}
+      ${!single ? `<a class="post-perma" href="#/community/${esc(post.id)}">permalink →</a>` : ""}
+    </div>
+  </article>`;
+}
+
+async function renderCommunity() {
+  const [posts, polls] = await Promise.all([api.listPosts(), api.listPolls()]);
+  const byPost = {}; polls.forEach(p => { if (p.post_id) byPost[p.post_id] = p; });
+  app.innerHTML = `
+    <div class="sources-intro">
+      <h1>Community</h1>
+      <p>Announcements, sneak peeks, and the occasional poll. This is where I post the stuff that doesn't fit in a video.</p>
+    </div>
+    <div style="margin-top:24px">
+      ${posts.length ? posts.map(p => postHTML(p, byPost[p.id], false, commentCountFor(p.id))).join("") : '<div class="empty">Nothing posted yet. Check back soon.</div>'}
+    </div>`;
+}
+
+async function renderPostPage(id) {
+  const post = await api.getPost(id);
+  if (!post) { await render404(); return; }
+  const polls = await api.listPolls();
+  const poll = polls.find(p => p.post_id === post.id);
+  const comments = await api.listComments(id).catch(() => []);
+
+  app.innerHTML = `
+    ${postHTML(post, poll, true, comments.length)}
+    ${commentsHTML(comments)}
+    <p style="margin-top:24px"><a href="#/community">← back to community</a></p>`;
+
+  setupCommentsForm(id);
+}
+
+function commentsHTML(comments) {
+  return `<div class="comments">
+    <div class="comments-head">Comments (${comments.length})</div>
+    ${comments.length ? comments.map(c => `<div class="comment"><div class="comment-head"><span class="comment-author">${esc(c.author)}</span><span class="comment-date">${fmtDate(c.created_at)}</span></div><div class="comment-body">${esc(c.body).replace(/\n/g, "<br>")}</div></div>`).join("") : '<p class="empty" style="padding:14px 0">No comments yet. Be the first.</p>'}
+    <form class="comment-form" data-act="comment-form">
+      <div class="row">
+        <label class="field" style="flex:0 0 180px"><span>Name</span><input type="text" name="author" maxlength="80" required></label>
+      </div>
+      <label class="field"><span>Comment</span><textarea name="body" maxlength="4000" required></textarea></label>
+      <button class="btn primary" type="submit">Post comment</button>
+    </form>
+  </div>`;
+}
+
+function setupCommentsForm(postId) {
+  const form = $('form[data-act="comment-form"]');
+  if (!form) return;
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const author = (fd.get("author") || "").trim();
+    const body = (fd.get("body") || "").trim();
+    if (!author || !body) return;
+    try {
+      await api.addComment(postId, author, body);
+      toast("Comment posted");
+      await renderPostPage(postId);
+    } catch (err) { toast(err.message || "Could not post comment"); }
+  });
+}
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+async function renderSearch(q) {
+  const query = q.trim().toLowerCase();
+  const [posts, sources] = await Promise.all([api.listPosts(), api.listSources()]);
+  let postHits = [], sourceHits = [], paperHits = [];
+
+  if (query) {
+    postHits = posts.filter(p => (p.title || "").toLowerCase().includes(query) || (p.body || "").toLowerCase().includes(query) || (p.tags || []).some(t => t.toLowerCase().includes(query)));
+    for (const s of sources) {
+      if ((s.title || "").toLowerCase().includes(query) || (s.subtitle || "").toLowerCase().includes(query)) sourceHits.push(s);
+      for (const sec of (s.content?.sections || [])) for (const p of (sec.papers || [])) {
+        if ((p.title || "").toLowerCase().includes(query) || (p.note || "").toLowerCase().includes(query) || (p.byline || "").toLowerCase().includes(query) || (p.venue || "").toLowerCase().includes(query)) paperHits.push({ paper: p, section: sec, source: s });
+      }
+    }
+  }
+
+  const total = postHits.length + sourceHits.length + paperHits.length;
+
+  app.innerHTML = `
+    <div class="sources-intro"><h1>Search</h1><p>Find papers, posts and source pages.</p></div>
+    <form class="search-box" data-act="search-form">
+      <div class="search-input-wrap"><input type="search" name="q" placeholder="Search papers, posts, source pages…" value="${esc(q)}" autofocus></div>
+    </form>
+    ${query ? `<p class="hint" style="margin-top:16px">${total} result${total === 1 ? "" : "s"} for "${esc(q)}"</p>` : ""}
+    ${!query ? "" : total === 0 ? '<div class="empty">Nothing found.</div>' : `
+      ${postHits.length ? `<div class="search-section-head">Posts</div>${postHits.map(p => `<a class="search-result" href="#/community/${esc(p.id)}"><h3>${highlight(p.title, q)}</h3><p>${highlight((p.body || "").slice(0, 160), q)}${(p.body || "").length > 160 ? "…" : ""}</p></a>`).join("")}` : ""}
+      ${sourceHits.length ? `<div class="search-section-head">Source pages</div>${sourceHits.map(s => `<a class="search-result" href="#/sources/${esc(s.slug)}"><h3>${highlight(s.title, q)}</h3><p>${highlight(s.subtitle || "", q)}</p></a>`).join("")}` : ""}
+      ${paperHits.length ? `<div class="search-section-head">Papers</div>${paperHits.map(x => `<a class="search-result" href="#/sources/${esc(x.source.slug)}"><h3>${highlight(x.paper.title, q)}</h3><p>${highlight(x.paper.note || "", q)}</p></a>`).join("")}` : ""}
+    `}`;
+
+  const form = $('form[data-act="search-form"]');
+  if (form) form.addEventListener("submit", e => {
+    e.preventDefault();
+    const v = new FormData(form).get("q").trim();
+    location.hash = v ? `#/search?q=${encodeURIComponent(v)}` : "#/search";
+  });
+}
+
+/* ============================================================
+   SAVED
+   ============================================================ */
+async function renderSaved() {
+  const ids = localState.bookmarks();
+  const posts = await api.listPosts();
+  const saved = posts.filter(p => ids.includes(p.id));
+  const polls = await api.listPolls();
+  const byPost = {}; polls.forEach(p => { if (p.post_id) byPost[p.post_id] = p; });
+
+  app.innerHTML = `
+    <div class="sources-intro"><h1>Saved</h1><p>Posts you've bookmarked. Stored in this browser.</p></div>
+    <div style="margin-top:24px">
+      ${saved.length ? saved.map(p => postHTML(p, byPost[p.id], false, commentCountFor(p.id))).join("") : '<div class="empty">Nothing saved yet. Hit the ☆ button on any post.</div>'}
+    </div>`;
+}
+
+/* ============================================================
+   404
+   ============================================================ */
+async function render404() {
+  app.innerHTML = `<div class="not-found"><h1>404</h1><p>That page doesn't exist. Or maybe it moved. Hard to say.</p><a class="btn primary" href="#/">Back home</a></div>`;
+}
+
+/* ============================================================
+   ADMIN
+   ============================================================ */
+async function renderAdmin() {
+  state.session = await api.getSession();
+  if (!state.session) { app.innerHTML = loginHTML(); return; }
+
+  const stats = await renderAdminStats();
+
+  app.innerHTML = `
+    <div class="admin-bar">
+      <h2>Admin</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="hint" style="margin:0">${esc(state.session.email || "")}</span>
+        <button class="btn mini" data-act="logout">Sign out</button>
+      </div>
+    </div>
+    ${stats}
+    <div class="admin-tabs">
+      <button data-act="admin-tab" data-tab="posts" class="${state.adminTab === "posts" ? "active" : ""}">Posts &amp; polls</button>
+      <button data-act="admin-tab" data-tab="sources" class="${state.adminTab === "sources" ? "active" : ""}">Source pages</button>
+      <button data-act="admin-tab" data-tab="comments" class="${state.adminTab === "comments" ? "active" : ""}">Comments</button>
+      <button data-act="admin-tab" data-tab="settings" class="${state.adminTab === "settings" ? "active" : ""}">Settings</button>
+    </div>
+    <div id="admin-body"><p class="loading">Loading…</p></div>`;
+
+  if (state.adminTab === "posts") await renderAdminPosts();
+  else if (state.adminTab === "sources") await renderAdminSources();
+  else if (state.adminTab === "comments") await renderAdminComments();
+  else renderAdminSettings();
+}
+
+function loginHTML() {
+  return `<div class="card" style="max-width:420px">
+    <h2 style="font-size:20px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px">Admin login</h2>
+    <p class="hint">${USE_SUPABASE ? "Sign in with the email + password of the admin user you created in Supabase." : `Offline demo mode. Default passcode: <span class="kbd">${esc(DEFAULT_LOCAL_PASS)}</span>`}</p>
+    <form data-act="login-form">
+      ${USE_SUPABASE ? '<label class="field"><span>Email</span><input type="email" name="email" required autocomplete="username"></label>' : ""}
+      <label class="field"><span>Password</span><input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+  </div>`;
+}
+
+async function renderAdminStats() {
+  try {
+    const [posts, sources, comments] = await Promise.all([api.listAllPosts(), api.listAllSources(), api.listAllComments()]);
+    const pub = posts.filter(p => p.published).length;
+    const drafts = posts.filter(p => !p.published).length;
+    const sched = posts.filter(p => p.publish_at && new Date(p.publish_at) > new Date()).length;
+    const papers = sources.reduce((a, s) => a + (s.content?.sections || []).reduce((b, sec) => b + (sec.papers || []).length, 0), 0);
+    return `<div class="admin-stats">
+      <div class="admin-stat"><div class="admin-stat-num">${posts.length}</div><div class="admin-stat-label">Total posts</div></div>
+      <div class="admin-stat"><div class="admin-stat-num">${pub}</div><div class="admin-stat-label">Published</div></div>
+      <div class="admin-stat"><div class="admin-stat-num">${drafts}</div><div class="admin-stat-label">Drafts</div></div>
+      <div class="admin-stat"><div class="admin-stat-num">${sched}</div><div class="admin-stat-label">Scheduled</div></div>
+      <div class="admin-stat"><div class="admin-stat-num">${sources.length}</div><div class="admin-stat-label">Source pages</div></div>
+      <div class="admin-stat"><div class="admin-stat-num">${papers}</div><div class="admin-stat-label">Papers</div></div>
+      <div class="admin-stat"><div class="admin-stat-num">${comments.length}</div><div class="admin-stat-label">Comments</div></div>
+    </div>`;
+  } catch { return ""; }
+}
+
+/* ---------- posts tab ---------- */
+async function renderAdminPosts() {
+  const box = $("#admin-body");
+  if (state.draftType === "post" && state.draft) { box.innerHTML = postEditorHTML(); return; }
+  const all = await api.listAllPosts();
+  const f = state.adminPostFilter.toLowerCase();
+  const posts = f ? all.filter(p => (p.title || "").toLowerCase().includes(f) || (p.tags || []).some(t => t.toLowerCase().includes(f)) || (p.body || "").toLowerCase().includes(f)) : all;
+
+  box.innerHTML = `
+    <div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn primary" data-act="new-post">+ New post</button>
+      <input type="search" placeholder="Filter by title, tag, body…" data-act="admin-post-filter" value="${esc(state.adminPostFilter)}" style="flex:1 1 200px;max-width:280px">
+    </div>
+    ${posts.length ? posts.map(p => `
+      <div class="card" style="padding:16px">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+          <div style="flex:1 1 260px">
+            <div style="font-size:15px;font-weight:600;margin-bottom:4px">${esc(p.title)}</div>
+            <div class="hint" style="margin:0">${p.kind === "sneak_peek" ? "Sneak peek" : "Announcement"} · ${fmtDate(p.created_at)}${p.published ? "" : " · DRAFT"}${p.pinned ? " · pinned" : ""}${p.publish_at && new Date(p.publish_at) > new Date() ? ` · scheduled ${fmtDate(p.publish_at)}` : ""}${(p.tags || []).length ? ` · ${(p.tags || []).map(t => "#" + esc(t)).join(" ")}` : ""}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn mini" data-act="edit-post" data-id="${esc(p.id)}">Edit</button>
+            <button class="btn mini danger" data-act="delete-post" data-id="${esc(p.id)}">Delete</button>
+          </div>
+        </div>
+      </div>`).join("") : '<div class="empty">No posts match.</div>'}`;
+}
+
+function postEditorHTML() {
+  const d = state.draft;
+  return `<div class="card">
+    <div class="admin-bar" style="margin-bottom:16px">
+      <h2 style="font-size:16px">${d.id ? "Edit post" : "New post"}</h2>
+      <button class="btn mini" data-act="cancel-edit">Cancel</button>
+    </div>
+    <div class="row">
+      <label class="field"><span>Type</span><select data-path="kind"><option value="announcement" ${d.kind === "announcement" ? "selected" : ""}>Announcement</option><option value="sneak_peek" ${d.kind === "sneak_peek" ? "selected" : ""}>Sneak peek</option></select></label>
+      <label class="field"><span>Published</span><select data-path="published"><option value="true" ${d.published ? "selected" : ""}>Yes</option><option value="false" ${!d.published ? "selected" : ""}>No (draft)</option></select></label>
+    </div>
+    <label class="field"><span>Title</span><input type="text" data-path="title" value="${esc(d.title)}"></label>
+    <label class="field"><span>Body (blank line = new paragraph)</span><textarea data-path="body" style="min-height:140px">${esc(d.body)}</textarea></label>
+    <label class="field"><span>Tags (comma-separated)</span><input type="text" data-path="tags" data-format="tags" value="${esc((d.tags || []).join(", "))}" placeholder="blueberry, structural-color"></label>
+    <div class="row">
+      <label class="field"><span>YouTube URL (optional)</span><input type="url" data-path="video_url" value="${esc(d.video_url || "")}" placeholder="https://youtu.be/..."></label>
+      <label class="field"><span>Image URL (optional)</span><input type="url" data-path="image_url" value="${esc(d.image_url || "")}"></label>
+    </div>
+    <label class="field"><span>Publish at (optional — leave empty to publish now)</span><input type="datetime-local" data-path="publish_at" value="${esc(d.publish_at ? d.publish_at.slice(0, 16) : "")}"></label>
+    <label class="check"><input type="checkbox" data-path="pinned" ${d.pinned ? "checked" : ""}><span>Pin to top of community page</span></label>
+    <hr style="border:none;border-top:1px solid var(--border);margin:20px 0">
+    <div class="ed-block-head"><span>Poll</span>${d.poll ? `<button class="btn mini danger" data-act="remove-poll">Remove poll</button>` : `<button class="btn mini" data-act="add-poll">+ Add poll</button>`}</div>
+    ${d.poll ? `
+      <label class="field"><span>Question</span><input type="text" data-path="poll.question" value="${esc(d.poll.question)}"></label>
+      <label class="field"><span>Closes at (optional)</span><input type="datetime-local" data-path="poll.closes_at" value="${esc(d.poll.closes_at || "")}"></label>
+      ${(d.poll.options || []).map((o, i) => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="text" data-path="poll.options.${i}.label" value="${esc(o.label)}" placeholder="Option ${i + 1}"><button class="btn mini danger" data-act="rm-option" data-i="${i}">×</button></div>`).join("")}
+      <button class="btn mini" data-act="add-option">+ option</button>
+    ` : ""}
+    <div style="margin-top:24px;display:flex;gap:8px"><button class="btn primary" data-act="save-post">Save post</button></div>
+  </div>`;
+}
+
+/* ---------- sources tab ---------- */
+async function renderAdminSources() {
+  const box = $("#admin-body");
+  if (state.draftType === "source" && state.draft) { box.innerHTML = sourceEditorHTML(); return; }
+  const pages = await api.listAllSources();
+  box.innerHTML = `
+    <div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" data-act="new-source">+ New source page</button>
+      <button class="btn" data-act="import-blueberry">Import default blueberry page</button>
+    </div>
+    ${pages.length ? pages.map(p => `
+      <div class="card" style="padding:16px">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+          <div style="flex:1 1 260px">
+            <div style="font-size:15px;font-weight:600;margin-bottom:4px">${esc(p.title)}</div>
+            <div class="hint" style="margin:0">/${esc(p.slug)} · ${(p.content?.sections || []).length} sections${p.published ? "" : " · DRAFT"}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <a class="btn mini" href="#/sources/${esc(p.slug)}" target="_blank">View</a>
+            <button class="btn mini" data-act="edit-source" data-id="${esc(p.id)}">Edit</button>
+            <button class="btn mini danger" data-act="delete-source" data-id="${esc(p.id)}">Delete</button>
+          </div>
+        </div>
+      </div>`).join("") : '<div class="empty">No source pages yet.</div>'}`;
+}
+
+function sourceEditorHTML() {
+  const d = state.draft;
+  const sections = d.content.sections || [];
+  const confidence = d.content.confidence || [];
+  return `<div class="card">
+    <div class="admin-bar" style="margin-bottom:16px"><h2 style="font-size:16px">${d.id ? "Edit source page" : "New source page"}</h2><button class="btn mini" data-act="cancel-edit">Cancel</button></div>
+    <div class="row">
+      <label class="field"><span>Slug (URL)</span><input type="text" data-path="slug" value="${esc(d.slug)}" placeholder="why-blueberries-arent-blue"></label>
+      <label class="field"><span>Published</span><select data-path="published"><option value="true" ${d.published ? "selected" : ""}>Yes</option><option value="false" ${!d.published ? "selected" : ""}>No (draft)</option></select></label>
+    </div>
+    <label class="field"><span>Title</span><input type="text" data-path="title" value="${esc(d.title)}"></label>
+    <label class="field"><span>Subtitle</span><textarea data-path="subtitle">${esc(d.subtitle || "")}</textarea></label>
+    <label class="field"><span>Intro note</span><textarea data-path="content.note">${esc(d.content.note || "")}</textarea></label>
+    <label class="field"><span>YouTube URL (optional)</span><input type="url" data-path="video_url" value="${esc(d.video_url || "")}"></label>
+    <hr style="border:none;border-top:1px solid var(--border);margin:20px 0">
+    <div class="ed-block-head"><span>Sections</span></div>
+    ${sections.map((s, i) => `<div class="ed-block">
+      <div class="ed-block-head"><span>Section ${i + 1}</span><button class="btn mini danger" data-act="rm-section" data-i="${i}">remove</button></div>
+      <label class="field"><span>Heading</span><input type="text" data-path="content.sections.${i}.title" value="${esc(s.title || "")}"></label>
+      <label class="field"><span>Subheading</span><input type="text" data-path="content.sections.${i}.subtitle" value="${esc(s.subtitle || "")}"></label>
+      ${(s.papers || []).map((p, j) => `<div class="ed-paper">
+        <div class="ed-block-head"><span>Paper ${j + 1}</span><button class="btn mini danger" data-act="rm-paper" data-i="${i}" data-j="${j}">remove</button></div>
+        <label class="field"><span>Title</span><input type="text" data-path="content.sections.${i}.papers.${j}.title" value="${esc(p.title || "")}"></label>
+        <div class="row"><label class="field"><span>Authors</span><input type="text" data-path="content.sections.${i}.papers.${j}.byline" value="${esc(p.byline || "")}"></label><label class="field"><span>Venue / year</span><input type="text" data-path="content.sections.${i}.papers.${j}.venue" value="${esc(p.venue || "")}"></label></div>
+        <label class="field"><span>What it says</span><textarea data-path="content.sections.${i}.papers.${j}.note">${esc(p.note || "")}</textarea></label>
+        <label class="field"><span>Links — one per line: <code>label | url</code></span><textarea data-path="content.sections.${i}.papers.${j}.links" data-format="links">${esc(linksToText(p.links))}</textarea></label>
+        <div class="row"><label class="field"><span>Tag (e.g. "peer-reviewed")</span><input type="text" data-path="content.sections.${i}.papers.${j}.type" value="${esc(p.type || "")}"></label><label class="field"><span>Status</span><select data-path="content.sections.${i}.papers.${j}.status"><option value="" ${!p.status ? "selected" : ""}>— none —</option><option value="ok" ${p.status === "ok" ? "selected" : ""}>ok</option><option value="warn" ${p.status === "warn" ? "selected" : ""}>warn</option><option value="bad" ${p.status === "bad" ? "selected" : ""}>bad</option></select></label></div>
+        <label class="field"><span>Status label</span><input type="text" data-path="content.sections.${i}.papers.${j}.statusLabel" value="${esc(p.statusLabel || "")}" placeholder="actually wrong"></label>
+        <label class="field"><span>Correction text (optional)</span><textarea data-path="content.sections.${i}.papers.${j}.rewrite">${esc(p.rewrite || "")}</textarea></label>
+      </div>`).join("")}
+      <button class="btn mini" data-act="add-paper" data-i="${i}">+ paper</button>
+    </div>`).join("")}
+    <button class="btn mini" data-act="add-section">+ section</button>
+    <hr style="border:none;border-top:1px solid var(--border);margin:20px 0">
+    <div class="ed-block-head"><span>Confidence list</span></div>
+    ${confidence.map((c, i) => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="text" data-path="content.confidence.${i}.name" value="${esc(c.name || "")}" placeholder="Topic"><select data-path="content.confidence.${i}.verdict"><option value="ok" ${c.verdict === "ok" ? "selected" : ""}>ok</option><option value="warn" ${c.verdict === "warn" ? "selected" : ""}>warn</option><option value="bad" ${c.verdict === "bad" ? "selected" : ""}>bad</option></select><input type="text" data-path="content.confidence.${i}.label" value="${esc(c.label || "")}" placeholder="confident"><button class="btn mini danger" data-act="rm-conf" data-i="${i}">×</button></div>`).join("")}
+    <button class="btn mini" data-act="add-conf">+ confidence row</button>
+    <div style="margin-top:24px"><button class="btn primary" data-act="save-source">Save source page</button></div>
+  </div>`;
+}
+
+/* ---------- comments tab ---------- */
+async function renderAdminComments() {
+  const box = $("#admin-body");
+  let comments = [], posts = [];
+  try {
+    [comments, posts] = await Promise.all([api.listAllComments(), api.listAllPosts()]);
+  } catch (err) { box.innerHTML = `<div class="empty">Could not load comments: ${esc(err.message)}</div>`; return; }
+  const postTitle = {}; posts.forEach(p => { postTitle[p.id] = p.title; });
+
+  box.innerHTML = comments.length ? comments.map(c => `
+    <div class="card" style="padding:14px">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div style="flex:1 1 260px">
+          <div class="hint" style="margin:0 0 4px">On "${esc(postTitle[c.post_id] || "deleted post")}"</div>
+          <div style="font-size:14px;font-weight:600">${esc(c.author)} <span class="hint" style="font-weight:400;margin:0">· ${fmtDate(c.created_at)}</span></div>
+          <div style="font-size:14px;color:var(--text-2);margin-top:6px;line-height:1.55">${esc(c.body).replace(/\n/g, "<br>")}</div>
+        </div>
+        <div style="display:flex;gap:6px"><button class="btn mini danger" data-act="delete-comment" data-id="${esc(c.id)}">Delete</button></div>
+      </div>
+    </div>`).join("") : '<div class="empty">No comments yet.</div>';
+}
+
+/* ---------- settings tab ---------- */
+function renderAdminSettings() {
+  const box = $("#admin-body");
+  box.innerHTML = `
+    <div class="card">
+      <h2 style="font-size:16px;font-weight:700;margin-bottom:12px">Change password</h2>
+      <p class="hint">${USE_SUPABASE ? "This changes your Supabase Auth password. You'll stay signed in." : "This changes the offline demo passcode stored in this browser."}</p>
+      <form data-act="change-pass-form">
+        <label class="field"><span>New password</span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+        <button class="btn primary" type="submit">Update password</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px;font-weight:700;margin-bottom:12px">Connection</h2>
+      <p class="hint">${USE_SUPABASE ? "Connected to Supabase. Posts, polls, comments and source pages are stored in your database." : "Offline demo mode — everything lives in this browser's localStorage. Add your Supabase URL + anon key in the CONFIG block at the top of the HTML to go live."}</p>
+    </div>`;
+}
+
+/* ============================================================
+   EVENT HANDLERS
+   ============================================================ */
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset.act === "admin-post-filter") { state.adminPostFilter = el.value; renderAdminPosts(); return; }
+  const path = el.dataset.path;
+  if (!path || !state.draft) return;
+  let val;
+  if (el.type === "checkbox") val = el.checked;
+  else if (el.dataset.format === "links") val = parseLinks(el.value);
+  else if (el.dataset.format === "tags") val = el.value.split(",").map(t => t.trim()).filter(Boolean);
+  else if (el.value === "true" || el.value === "false") val = el.value === "true";
+  else val = el.value;
+  setByPath(state.draft, path, val);
+});
+
+document.addEventListener("submit", async e => {
+  const form = e.target;
+  e.preventDefault();
+  if (form.dataset.act === "login-form") {
+    const fd = new FormData(form);
+    try { await api.signIn(fd.get("email") || null, fd.get("password")); toast("Signed in"); await renderAdmin(); }
+    catch (err) { toast(err.message || "Login failed"); }
+    return;
+  }
+  if (form.dataset.act === "change-pass-form") {
+    const fd = new FormData(form);
+    try { await api.changePassword(fd.get("password")); toast("Password updated"); form.reset(); }
+    catch (err) { toast(err.message || "Could not update password"); }
+  }
+});
+
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+
+  if (act === "open-search") { location.hash = "#/search"; setTimeout(() => { const inp = document.querySelector('input[name="q"]'); if (inp) inp.focus(); }, 150); return; }
+  if (act === "toggle-theme") { toggleTheme(); return; }
+  if (act === "print-page") { window.print(); return; }
+
+  if (act === "vote") {
+    e.preventDefault();
+    try { await api.castVote(el.dataset.poll, el.dataset.opt, getVoterKey()); localStorage.setItem("kaier.vote." + el.dataset.poll, el.dataset.opt); await route(); }
+    catch (err) { toast(err.message || "Could not vote"); }
+    return;
+  }
+
+  if (act === "toggle-like") {
+    e.preventDefault();
+    const id = el.dataset.id;
+    const arr = localState.likes();
+    const i = arr.indexOf(id);
+    if (i > -1) { arr.splice(i, 1); toast("Unliked"); } else { arr.push(id); toast("Liked"); }
+    localState.saveLikes(arr);
+    await route();
+    return;
+  }
+
+  if (act === "toggle-save") {
+    e.preventDefault();
+    const id = el.dataset.id;
+    const arr = localState.bookmarks();
+    const i = arr.indexOf(id);
+    if (i > -1) { arr.splice(i, 1); toast("Removed from saved"); } else { arr.push(id); toast("Saved"); }
+    localState.saveBookmarks(arr);
+    await route();
+    return;
+  }
+
+  if (act === "copy-permalink") {
+    e.preventDefault();
+    try { await navigator.clipboard.writeText(location.href); toast("Link copied"); }
+    catch { toast("Copy failed"); }
+    return;
+  }
+
+  /* admin */
+  if (act === "logout") { await api.signOut(); state.draft = null; state.draftType = null; await renderAdmin(); return; }
+  if (act === "admin-tab") { state.adminTab = el.dataset.tab; state.draft = null; state.draftType = null; await renderAdmin(); return; }
+
+  /* posts */
+  if (act === "new-post") { state.draftType = "post"; state.draft = { id: null, kind: "announcement", title: "", body: "", image_url: "", video_url: "", pinned: false, published: true, tags: [], publish_at: null, poll: null }; await renderAdminPosts(); return; }
+  if (act === "edit-post") {
+    const post = await api.getPost(el.dataset.id);
+    const polls = await api.listPolls();
+    const poll = polls.find(p => p.post_id === post.id);
+    state.draftType = "post";
+    state.draft = { ...post, tags: post.tags || [], publish_at: post.publish_at || null, poll: poll ? { id: poll.id, question: poll.question, closes_at: poll.closes_at ? poll.closes_at.slice(0, 16) : "", options: poll.options.map(o => ({ id: o.id, label: o.label })) } : null };
+    await renderAdminPosts();
+    return;
+  }
+  if (act === "delete-post") { if (!confirm("Delete this post and its poll?")) return; await api.deletePost(el.dataset.id); toast("Deleted"); await renderAdmin(); return; }
+  if (act === "cancel-edit") { state.draft = null; state.draftType = null; await renderAdmin(); return; }
+  if (act === "add-poll") { state.draft.poll = { id: null, question: "", closes_at: "", options: [{ id: null, label: "" }, { id: null, label: "" }] }; await renderAdminPosts(); return; }
+  if (act === "remove-poll") { state.draft.poll = null; await renderAdminPosts(); return; }
+  if (act === "add-option") { state.draft.poll.options.push({ id: null, label: "" }); await renderAdminPosts(); return; }
+  if (act === "rm-option") { state.draft.poll.options.splice(Number(el.dataset.i), 1); await renderAdminPosts(); return; }
+  if (act === "save-post") {
+    const d = state.draft;
+    if (!d.title.trim()) { toast("Title is required"); return; }
+    try {
+      const saved = await api.savePost({ id: d.id || undefined, kind: d.kind, title: d.title.trim(), body: d.body, image_url: d.image_url || null, video_url: d.video_url || null, pinned: !!d.pinned, published: d.published !== false, tags: d.tags || [], publish_at: d.publish_at || null });
+      if (d.poll && d.poll.question.trim()) await api.savePoll({ id: d.poll.id || undefined, post_id: saved.id, question: d.poll.question.trim(), closes_at: d.poll.closes_at || null, options: (d.poll.options || []).filter(o => o.label.trim()) });
+      else if (d.poll && d.poll.id && !d.poll.question.trim()) await api.deletePoll(d.poll.id);
+      toast("Saved"); state.draft = null; state.draftType = null; await renderAdmin();
+    } catch (err) { console.error(err); toast(err.message || "Save failed"); }
+    return;
+  }
+
+  /* sources */
+  if (act === "new-source") { state.draftType = "source"; state.draft = { id: null, slug: "", title: "", subtitle: "", video_url: "", published: true, content: { note: "", sections: [], confidence: [] } }; await renderAdminSources(); return; }
+  if (act === "edit-source") {
+    const pages = await api.listAllSources();
+    const p = pages.find(x => x.id === el.dataset.id);
+    state.draftType = "source";
+    state.draft = { id: p.id, slug: p.slug, title: p.title, subtitle: p.subtitle || "", video_url: p.video_url || "", published: p.published !== false, content: { note: p.content?.note || "", sections: (p.content?.sections || []).map(s => ({ ...s, papers: (s.papers || []).map(x => ({ ...x, links: x.links || [] })) })), confidence: p.content?.confidence || [] } };
+    await renderAdminSources();
+    return;
+  }
+  if (act === "delete-source") { if (!confirm("Delete this source page?")) return; await api.deleteSource(el.dataset.id); toast("Deleted"); await renderAdmin(); return; }
+  if (act === "add-section") { state.draft.content.sections.push({ title: "", subtitle: "", papers: [] }); await renderAdminSources(); return; }
+  if (act === "rm-section") { state.draft.content.sections.splice(Number(el.dataset.i), 1); await renderAdminSources(); return; }
+  if (act === "add-paper") { state.draft.content.sections[Number(el.dataset.i)].papers.push({ title: "", byline: "", venue: "", note: "", links: [], type: "", status: "", statusLabel: "", rewrite: "" }); await renderAdminSources(); return; }
+  if (act === "rm-paper") { state.draft.content.sections[Number(el.dataset.i)].papers.splice(Number(el.dataset.j), 1); await renderAdminSources(); return; }
+  if (act === "add-conf") { state.draft.content.confidence.push({ name: "", verdict: "ok", label: "" }); await renderAdminSources(); return; }
+  if (act === "rm-conf") { state.draft.content.confidence.splice(Number(el.dataset.i), 1); await renderAdminSources(); return; }
+  if (act === "save-source") {
+    const d = state.draft;
+    if (!d.title.trim()) { toast("Title is required"); return; }
+    if (!d.slug.trim()) { toast("Slug is required"); return; }
+    try { await api.saveSource(d); toast("Saved"); state.draft = null; state.draftType = null; await renderAdmin(); }
+    catch (err) { console.error(err); toast(err.message || "Save failed"); }
+    return;
+  }
+  if (act === "import-blueberry") {
+    try {
+      const existing = await api.listAllSources();
+      if (existing.some(s => s.slug === BLUEBERRY.slug)) {
+        if (!confirm("The blueberry page already exists. Overwrite it?")) return;
+        const row = existing.find(s => s.slug === BLUEBERRY.slug);
+        await api.saveSource({ ...BLUEBERRY, id: row.id });
+      } else await api.saveSource({ ...BLUEBERRY });
+      toast("Blueberry page imported"); await renderAdminSources();
+    } catch (err) { toast(err.message || "Import failed"); }
+    return;
+  }
+
+  /* comments moderation */
+  if (act === "delete-comment") { if (!confirm("Delete this comment?")) return; try { await api.deleteComment(el.dataset.id); toast("Deleted"); await renderAdminComments(); } catch (err) { toast(err.message || "Delete failed"); } return; }
+});
+
+/* ============================================================
+   KEYBOARD SHORTCUTS + SCROLL
+   ============================================================ */
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); location.hash = "#/admin"; return; }
+  if (e.key === "/" && !isTyping(e.target)) { e.preventDefault(); location.hash = "#/search"; setTimeout(() => { const inp = document.querySelector('input[name="q"]'); if (inp) inp.focus(); }, 150); }
+});
+
+window.addEventListener("scroll", () => {
+  const bar = $("#progress-bar");
+  if (bar) {
+    const h = document.documentElement;
+    const top = h.scrollTop, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = max > 0 ? Math.min(100, (top / max) * 100) + "%" : "0%";
+  }
+  const btn = $("#back-to-top");
+  if (btn) btn.classList.toggle("show", window.scrollY > 400);
+}, { passive: true });
+
+$("#back-to-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(function boot() {
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
