@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaier99% In Thoughts</title>
+<style>
+  :root {
+    --bg: #fbfbfb; --surface: #ffffff; --text: #0a0a0a; --text-2: #404040; --text-3: #737373;
+    --border: #e8e8e8; --border-2: #d4d4d4; --accent: #2563eb;
+    --ok: #16a34a; --warn: #ca8a04; --bad: #dc2626;
+  }
+  [data-theme="dark"] {
+    --bg: #0a0a0a; --surface: #141414; --text: #f5f5f5; --text-2: #c4c4c4; --text-3: #8a8a8a;
+    --border: #262626; --border-2: #3a3a3a; --accent: #60a5fa;
+    --ok: #4ade80; --warn: #facc15; --bad: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.6; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased; transition: background-color 0.2s, color 0.2s;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+
+  .progress-bar { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 100; pointer-events: none; transition: width 0.1s linear; display: none; }
+  body.show-progress .progress-bar { display: block; }
+
+  header { border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 50; }
+  .header-row { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; gap: 12px; flex-wrap: wrap; }
+  .logo { font-size: 15px; font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -0.02em; white-space: nowrap; }
+  .logo .pct { color: var(--text-3); font-weight: 500; }
+  nav.main-nav { display: flex; gap: 22px; align-items: center; }
+  nav.main-nav a { font-size: 14px; color: var(--text-3); text-decoration: none; padding: 4px 0; position: relative; white-space: nowrap; }
+  nav.main-nav a:hover { color: var(--text); }
+  nav.main-nav a.active { color: var(--text); font-weight: 500; }
+  nav.main-nav a.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--text); border-radius: 1px; }
+  .header-actions { display: flex; gap: 6px; align-items: center; }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text-2); cursor: pointer; font-size: 15px; font-family: inherit; transition: all 0.15s; }
+  .icon-btn:hover { border-color: var(--text-3); color: var(--text); }
+
+  main { padding: 48px 0 80px; }
+
+  .home .intro { font-size: 44px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 32px; max-width: 620px; }
+  .home .sub { font-size: 18px; color: var(--text-2); margin-bottom: 16px; max-width: 600px; line-height: 1.55; }
+  .home p { color: var(--text-2); margin-bottom: 16px; max-width: 600px; }
+  .topics { margin: 40px 0; padding: 24px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .topics-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 16px; font-weight: 500; font-family: ui-monospace, monospace; }
+  .topic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 32px; }
+  .topic-title { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .topic-desc { font-size: 14px; color: var(--text-3); line-height: 1.5; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 32px 0; }
+  .stat { background: var(--surface); padding: 18px; text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; font-family: ui-monospace, monospace; }
+
+  .latest-cta { margin-top: 40px; }
+  .latest-cta .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 10px; font-family: ui-monospace, monospace; font-weight: 500; }
+  .latest-cta .cta { display: inline-block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); text-decoration: none; border-bottom: 2px solid var(--text); padding-bottom: 3px; }
+  .latest-cta .cta:hover { color: var(--accent); border-color: var(--accent); }
+
+  .sources-intro h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 16px; }
+  .sources-intro p { color: var(--text-2); margin-bottom: 12px; max-width: 600px; }
+  .sources-intro p:last-child { margin-bottom: 0; }
+  .toc { margin: 32px 0 48px; padding: 20px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 14px; }
+  .toc a { color: var(--text-2); text-decoration: none; padding: 2px 0; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.active { color: var(--accent); font-weight: 500; }
+  .toc a span { color: var(--text-3); margin-right: 6px; font-family: ui-monospace, monospace; font-size: 12px; }
+  .toc a.active span { color: var(--accent); }
+
+  .src-section { margin-bottom: 56px; scroll-margin-top: 80px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; }
+  .sec-num { font-family: ui-monospace, monospace; font-size: 13px; color: var(--text-3); }
+  .sec-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+  .sec-sub { font-size: 14.5px; color: var(--text-3); margin: -10px 0 20px 34px; line-height: 1.5; max-width: 580px; }
+
+  .paper { padding: 20px 0; border-top: 1px solid var(--border); }
+  .paper:first-of-type { border-top: none; padding-top: 8px; }
+  .paper-type { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-3); margin-bottom: 6px; }
+  .paper-type.main { color: var(--accent); font-weight: 600; }
+  .paper h3 { font-size: 16.5px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.4; margin-bottom: 4px; }
+  .paper .byline, .paper .venue { font-size: 13.5px; color: var(--text-3); margin-bottom: 2px; line-height: 1.5; }
+  .paper .venue { margin-bottom: 10px; }
+  .paper p { font-size: 15px; color: var(--text-2); line-height: 1.65; margin-bottom: 8px; max-width: 620px; }
+  .paper p:last-child { margin-bottom: 0; }
+  .paper .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+  .paper .links a { font-family: ui-monospace, monospace; font-size: 13px; color: var(--accent); }
+  .paper .links a::after { content: " →"; }
+
+  .rewrite { margin-top: 12px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); font-size: 14.5px; color: var(--text-2); line-height: 1.6; max-width: 620px; }
+  .rewrite .qlabel { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-3); margin-bottom: 4px; display: block; }
+
+  .status { display: inline-block; font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 3px; margin-bottom: 8px; }
+  .status.ok { color: var(--ok); background: rgba(22, 163, 74, 0.08); }
+  .status.warn { color: var(--warn); background: rgba(202, 138, 4, 0.08); }
+  .status.bad { color: var(--bad); background: rgba(220, 38, 38, 0.08); }
+
+  .conf-list { list-style: none; border-top: 1px solid var(--border); }
+  .conf-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .conf-list .name { font-weight: 500; }
+  .conf-list .verdict { font-family: ui-monospace, monospace; font-size: 13px; }
+  .conf-list .verdict.ok { color: var(--ok); }
+  .conf-list .verdict.warn { color: var(--warn); }
+  .conf-list .verdict.bad { color: var(--bad); }
+
+  .src-card { display: block; padding: 22px 0; border-top: 1px solid var(--border); text-decoration: none; color: inherit; }
+  .src-card:first-child { border-top: none; }
+  .src-card:hover { text-decoration: none; }
+  .src-card h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; transition: color 0.15s; }
+  .src-card:hover h3 { color: var(--accent); }
+  .src-card p { font-size: 14.5px; color: var(--text-3); line-height: 1.55; max-width: 600px; }
+  .src-card .meta { font-family: ui-monospace, monospace; font-size: 12px; color: var(--text-3); margin-top: 8px; }
+  .reading-time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--text-3); margin-top: 8px; }
+
+  .post { padding: 26px 0; border-top: 1px solid var(--border); }
+  .post:first-child { border-top: none; }
+  .post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .badge { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 3px; background: rgba(37, 99, 235, 0.08); color: var(--accent); }
+  .badge.peek { background: rgba(202, 138, 4, 0.10); color: var(--warn); }
+  [data-theme="dark"] .badge { background: rgba(96, 165, 250, 0.15); }
+  [data-theme="dark"] .badge.peek { background: rgba(250, 204, 21, 0.15); }
+  .post-date { font-size: 13px; color: var(--text-3); font-family: ui-monospace, monospace; }
+  .post h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; margin-bottom: 10px; }
+  .post h2 a { color: var(--text); text-decoration: none; }
+  .post h2 a:hover { color: var(--accent); }
+  .post-body { font-size: 15px; color: var(--text-2); line-height: 1.65; max-width: 620px; }
+  .post-body p { margin-bottom: 10px; }
+  .post-body p:last-child { margin-bottom: 0; }
+  .post-media { margin: 16px 0 0; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); max-width: 620px; }
+  .post-media img { display: block; width: 100%; height: auto; }
+  .post-media iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+  .post-actions { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+  .action-btn { display: inline-flex; align-items: center; gap: 5px; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text-2); padding: 5px 10px; cursor: pointer; transition: all 0.15s; }
+  .action-btn:hover { border-color: var(--text-3); color: var(--text); }
+  .action-btn.liked { border-color: var(--bad); color: var(--bad); }
+  .action-btn.saved { border-color: var(--accent); color: var(--accent); }
+  .post-perma { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-3); text-decoration: none; margin-left: auto; }
+  .post-perma:hover { color: var(--accent); }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+  .tag-chip { display: inline-block; font-family: ui-monospace, monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--text-2); text-decoration: none; }
+  .tag-chip:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+  .poll { margin-top: 18px; max-width: 620px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 16px; }
+  .poll-q { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .poll-opt { display: block; width: 100%; text-align: left; border: 1px solid var(--border); background: var(--bg); border-radius: 5px; padding: 10px 12px; margin-bottom: 8px; font-family: inherit; font-size: 14px; color: var(--text); cursor: pointer; transition: border-color 0.15s; }
+  .poll-opt:hover:not(:disabled) { border-color: var(--border-2); }
+  .poll-opt:disabled { cursor: default; }
+  .poll-opt.voted { border-color: var(--accent); background: rgba(37, 99, 235, 0.05); font-weight: 500; }
+  [data-theme="dark"] .poll-opt.voted { background: rgba(96, 165, 250, 0.12); }
+  .poll-meta { font-size: 12.5px; color: var(--text-3); font-family: ui-monospace, monospace; margin-top: 4px; }
+
+  /* status */
+  .progress-display { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin: 16px 0 8px; max-width: 620px; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s; }
+  .progress-label { font-family: ui-monospace, monospace; font-size: 12px; color: var(--text-3); }
+  .checklist { list-style: none; margin: 20px 0 0; max-width: 620px; }
+  .checklist li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; color: var(--text-2); }
+  .checklist li .mark { font-family: ui-monospace, monospace; font-size: 14px; color: var(--text-3); width: 18px; text-align: center; }
+  .checklist li.done { color: var(--ok); }
+  .checklist li.done .mark { color: var(--ok); }
+  .checklist li.done .label { text-decoration: line-through; text-decoration-color: var(--text-3); }
+
+  /* search */
+  .search-box { margin: 24px 0; }
+  .search-input-wrap { position: relative; }
+  .search-input-wrap input { padding-left: 38px; font-size: 16px; padding-top: 12px; padding-bottom: 12px; width: 100%; font-family: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border-2); border-radius: 5px; outline: none; }
+  .search-input-wrap input:focus { border-color: var(--accent); }
+  .search-input-wrap::before { content: "⌕"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 18px; pointer-events: none; }
+  .search-section-head { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin: 24px 0 10px; font-family: ui-monospace, monospace; font-weight: 500; }
+  .search-result { display: block; padding: 14px 0; border-top: 1px solid var(--border); text-decoration: none; color: inherit; }
+  .search-result:first-child { border-top: none; }
+  .search-result:hover h3 { color: var(--accent); }
+  .search-result h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; transition: color 0.15s; }
+  .search-result p { font-size: 14px; color: var(--text-3); }
+  .search-result mark { background: rgba(37, 99, 235, 0.15); color: var(--text); padding: 0 2px; border-radius: 2px; }
+
+  .related { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .related-head { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 12px; font-family: ui-monospace, monospace; font-weight: 500; }
+
+  .not-found { text-align: center; padding: 80px 0; }
+  .not-found h1 { font-size: 72px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; margin-bottom: 16px; }
+  .not-found p { color: var(--text-3); margin-bottom: 24px; }
+
+  .back-to-top { position: fixed; bottom: 24px; right: 24px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); cursor: pointer; font-size: 16px; font-family: inherit; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 90; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+  .back-to-top.show { opacity: 1; pointer-events: auto; }
+  .back-to-top:hover { border-color: var(--text-3); }
+
+  .empty { padding: 40px 0; color: var(--text-3); font-size: 15px; }
+  .loading { padding: 60px 0; color: var(--text-3); font-size: 14px; font-family: ui-monospace, monospace; }
+  .hint { font-size: 13px; color: var(--text-3); line-height: 1.55; margin-bottom: 14px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 14px; font-weight: 500; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); border-radius: 5px; padding: 8px 14px; cursor: pointer; text-decoration: none; transition: all 0.15s; }
+  .btn:hover { border-color: var(--text-3); text-decoration: none; }
+  .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 6px; font-size: 14px; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 200; max-width: 90vw; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer { border-top: 1px solid var(--border); padding: 24px 0 48px; font-size: 13.5px; color: var(--text-3); }
+  footer p { margin-bottom: 4px; }
+
+  @media print {
+    header, footer, .toc, .back-to-top, .progress-bar, .post-perma, .post-actions, button, .links, .header-actions { display: none !important; }
+    body { background: white !important; color: black !important; font-size: 11pt; }
+    .container { max-width: none; padding: 0; }
+    .paper { break-inside: avoid; }
+    a { color: black; text-decoration: underline; }
+  }
+
+  @media (max-width: 560px) {
+    .home .intro { font-size: 34px; }
+    .topic-grid { grid-template-columns: 1fr; }
+    .sec-sub { margin-left: 0; margin-top: 8px; }
+    .sec-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .conf-list li { flex-direction: column; gap: 2px; }
+    .header-row { flex-wrap: wrap; }
+    nav.main-nav { order: 3; width: 100%; gap: 16px; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 8px; overflow-x: auto; }
+    nav.main-nav a { font-size: 13px; }
+    .icon-btn { width: 28px; height: 28px; font-size: 13px; }
+    .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress-bar"></div>
+
+<header>
+  <div class="container">
+    <div class="header-row">
+      <a href="#/" class="logo">Kaier<span class="pct">99%</span> In Thoughts</a>
+      <nav class="main-nav">
+        <a href="#/" data-nav="home">Home</a>
+        <a href="#/sources" data-nav="sources">Sources</a>
+        <a href="#/community" data-nav="community">Community</a>
+        <a href="#/status" data-nav="status">Status</a>
+        <a href="#/exclusive" data-nav="exclusive">Exclusive</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" data-act="open-search" title="Search (/)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+        <button class="icon-btn" data-act="toggle-theme" title="Toggle theme" id="theme-btn">☾</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="app">
+  <p class="loading">Loading…</p>
+</main>
+
+<footer>
+  <div class="container">
+    <p>Kaier99% In Thoughts · science, curiosity, and a little "wait, what?"</p>
+    <p>Last updated <span id="last-updated">—</span></p>
+  </div>
+</footer>
+
+<button class="back-to-top" id="back-to-top" title="Back to top">↑</button>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATA — loaded from manifest.json + data/*.json
+   ============================================================ */
+const DATA = {
+  sources: [],
+  community: [],
+  status: [],
+  exclusive: []
+};
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtDate = d => { if (!d) return ""; try { return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); } catch { return ""; } };
+const para = txt => String(txt || "").split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+const youtubeId = url => { if (!url) return null; const m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
+const readingTime = text => { const w = String(text || "").split(/\s+/).filter(Boolean).length; return Math.max(1, Math.round(w / 200)); };
+const highlight = (text, q) => { const safe = esc(text); if (!q) return safe; const qEsc = esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return safe.replace(new RegExp(`(${qEsc})`, "gi"), "<mark>$1</mark>"); };
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove("show"), 2400); }
+function isTyping(el) { return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable); }
+function getVoterKey() { let k = localStorage.getItem("kaier.voter"); if (!k) { k = "v_" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("kaier.voter", k); } return k; }
+
+/* per-browser state */
+const localState = {
+  likes: () => JSON.parse(localStorage.getItem("kaier.likes") || "[]"),
+  saveLikes: a => localStorage.setItem("kaier.likes", JSON.stringify(a)),
+  bookmarks: () => JSON.parse(localStorage.getItem("kaier.bookmarks") || "[]"),
+  saveBookmarks: a => localStorage.setItem("kaier.bookmarks", JSON.stringify(a))
+};
+
+/* ============================================================
+   THEME
+   ============================================================ */
+function applyTheme() {
+  const t = localStorage.getItem("kaier.theme") || "light";
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = $("#theme-btn");
+  if (btn) btn.textContent = t === "dark" ? "☀" : "☾";
+}
+function toggleTheme() {
+  const cur = localStorage.getItem("kaier.theme") || "light";
+  localStorage.setItem("kaier.theme", cur === "dark" ? "light" : "dark");
+  applyTheme();
+}
+applyTheme();
+
+/* ============================================================
+   LOADING
+   ============================================================ */
+async function loadAll() {
+  let manifest = { sources: [], community: [], status: [], exclusive: [] };
+  try { manifest = await fetch("manifest.json", { cache: "no-store" }).then(r => r.json()); }
+  catch (err) { console.warn("manifest.json not found — site will be empty.", err); }
+
+  const loadOne = async (path) => {
+    try { return await fetch(path, { cache: "no-store" }).then(r => r.json()); }
+    catch { console.warn("missing file:", path); return null; }
+  };
+
+  const [s, c, st, ex] = await Promise.all([
+    Promise.all((manifest.sources || []).map(slug => loadOne(`data/sources/${slug}.json`))),
+    Promise.all((manifest.community || []).map(id => loadOne(`data/community/${id}.json`))),
+    Promise.all((manifest.status || []).map(slug => loadOne(`data/status/${slug}.json`))),
+    Promise.all((manifest.exclusive || []).map(slug => loadOne(`data/exclusive/${slug}.json`)))
+  ]);
+
+  DATA.sources = s.filter(Boolean).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  DATA.community = c.filter(Boolean).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  DATA.status = st.filter(Boolean).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  DATA.exclusive = ex.filter(Boolean).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+
+  // footer "last updated"
+  const allDates = [...DATA.sources, ...DATA.community, ...DATA.status, ...DATA.exclusive]
+    .map(x => x.date).filter(Boolean).map(d => new Date(d)).filter(d => !isNaN(d));
+  const el = $("#last-updated");
+  if (el && allDates.length) {
+    const latest = new Date(Math.max(...allDates));
+    el.textContent = latest.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  }
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+function currentRoute() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [pathPart, queryPart] = raw.split("?");
+  return { parts: pathPart.split("/").filter(Boolean), query: new URLSearchParams(queryPart || "") };
+}
+
+async function route() {
+  const { parts, query } = currentRoute();
+  const root = parts[0] || "home";
+  document.body.classList.remove("show-progress");
+  $$("nav.main-nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === root || (root === "home" && a.dataset.nav === "home")));
+  app.innerHTML = '<p class="loading">Loading…</p>';
+  window.scrollTo(0, 0);
+  try {
+    if (root === "sources") { parts[1] ? renderSource(parts[1]) : renderSourcesList(); }
+    else if (root === "community") { parts[1] ? renderPost(parts[1]) : renderCommunity(); }
+    else if (root === "status") { parts[1] ? renderStatus(parts[1]) : renderStatusList(); }
+    else if (root === "exclusive") { parts[1] ? renderExclusive(parts[1]) : renderExclusiveList(); }
+    else if (root === "search") renderSearch(query.get("q") || "");
+    else if (root === "saved") renderSaved();
+    else if (root === "home" || root === "") renderHome();
+    else render404();
+  } catch (err) { console.error(err); app.innerHTML = `<div class="empty">Error: ${esc(err.message || err)}</div>`; }
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+function renderHome() {
+  const totalPapers = DATA.sources.reduce((a, s) => a + (s.sections || []).reduce((b, sec) => b + (sec.papers || []).length, 0), 0);
+  const latestSource = DATA.sources[0];
+  const latestPost = DATA.community[0];
+  const currentStatus = DATA.status[0];
+  const latestExclusive = DATA.exclusive[0];
+
+  app.innerHTML = `
+    <div class="home">
+      <h1 class="intro">Hey, I'm Kaier. I make videos about the weird stuff.</h1>
+      <p class="sub">Science, curious discoveries, and the kind of things you probably wondered about once and then forgot to look up.</p>
+      <p>Not a scientist. Just someone who got curious, fell down a rabbit hole, and decided to drag you down too.</p>
+      <p>Every video starts with a question. I read the real research, test what I can, and try to explain it without making it feel like homework. Sometimes I get stuff wrong. When I do, I say so — the sources page is where I keep track.</p>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-num">${DATA.sources.length}</div><div class="stat-label">Source pages</div></div>
+        <div class="stat"><div class="stat-num">${totalPapers}</div><div class="stat-label">Papers read</div></div>
+        <div class="stat"><div class="stat-num">${DATA.community.length}</div><div class="stat-label">Community posts</div></div>
+      </div>
+
+      <div class="topics">
+        <div class="topics-label">What I make videos about</div>
+        <div class="topic-grid">
+          <div><div class="topic-title">Science &amp; nature</div><div class="topic-desc">Weird biology, strange phenomena, how the world actually works.</div></div>
+          <div><div class="topic-title">Technology</div><div class="topic-desc">New inventions and why they matter.</div></div>
+          <div><div class="topic-title">Everyday mysteries</div><div class="topic-desc">Normal things with weird explanations.</div></div>
+          <div><div class="topic-title">Curious discoveries</div><div class="topic-desc">Paradoxes, misconceptions, facts that make you rethink stuff.</div></div>
+        </div>
+      </div>
+
+      ${latestSource ? `<div class="latest-cta"><div class="label">Latest source page</div><a href="#/sources/${esc(latestSource.slug)}" class="cta">${esc(latestSource.title)} →</a></div>` : ""}
+      ${currentStatus ? `<div class="latest-cta"><div class="label">Currently working on</div><a href="#/status" class="cta">${esc(currentStatus.title)} →</a></div>` : ""}
+      ${latestPost ? `<div class="latest-cta"><div class="label">From the community</div><a href="#/community/${esc(latestPost.id)}" class="cta">${esc(latestPost.title)} →</a></div>` : ""}
+      ${latestExclusive ? `<div class="latest-cta"><div class="label">Exclusive</div><a href="#/exclusive/${esc(latestExclusive.slug)}" class="cta">${esc(latestExclusive.title)} →</a></div>` : ""}
+    </div>`;
+}
+
+/* ============================================================
+   SOURCES
+   ============================================================ */
+function renderSourcesList() {
+  app.innerHTML = `
+    <div class="sources-intro">
+      <h1>Sources</h1>
+      <p>Every paper, article and rabbit hole behind each video. Pick one.</p>
+    </div>
+    <div style="margin-top:32px">
+      ${DATA.sources.length ? DATA.sources.map(s => {
+        const papers = (s.sections || []).reduce((a, sec) => a + (sec.papers || []).length, 0);
+        const words = [s.title, s.subtitle, s.note, ...(s.sections || []).flatMap(sec => [sec.title, sec.subtitle, ...(sec.papers || []).flatMap(x => [x.title, x.note])])].join(" ");
+        return `<a class="src-card" href="#/sources/${esc(s.slug)}">
+          <h3>${esc(s.title)}</h3>
+          <p>${esc(s.subtitle || "")}</p>
+          <div class="meta">${fmtDate(s.date)} · ${papers} papers · ${readingTime(words)} min read</div>
+        </a>`;
+      }).join("") : '<div class="empty">No source pages yet.</div>'}
+    </div>`;
+}
+
+function paperHTML(p) {
+  let h = '<div class="paper">';
+  if (p.status) h += `<span class="status ${esc(p.status)}">${esc(p.statusLabel || p.status)}</span>`;
+  if (p.type) h += `<div class="paper-type ${p.main ? "main" : ""}">${esc(p.type)}</div>`;
+  h += `<h3>${esc(p.title || "")}</h3>`;
+  if (p.byline) h += `<div class="byline">${esc(p.byline)}</div>`;
+  if (p.venue) h += `<div class="venue">${esc(p.venue)}</div>`;
+  if (p.note) h += `<p>${esc(p.note)}</p>`;
+  if (p.rewrite) h += `<div class="rewrite"><span class="qlabel">what I'd say now</span>${esc(p.rewrite)}</div>`;
+  const links = (p.links || []).filter(l => l.url);
+  if (links.length) h += `<div class="links">${links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>`;
+  h += "</div>";
+  return h;
+}
+
+function renderSource(slug) {
+  const s = DATA.sources.find(x => x.slug === slug);
+  if (!s) return render404();
+  document.body.classList.add("show-progress");
+
+  const sections = s.sections || [];
+  const confidence = s.confidence || [];
+  const yt = youtubeId(s.video_url);
+  const words = [s.title, s.subtitle, s.note, ...sections.flatMap(sec => [sec.title, sec.subtitle, ...(sec.papers || []).flatMap(x => [x.title, x.byline, x.venue, x.note])])].join(" ");
+  const rt = readingTime(words);
+
+  let num = 0;
+  const toc = sections.map(sec => { num++; return `<a href="#s${num}"><span>${String(num).padStart(2, "0")}</span>${esc(sec.title || "")}</a>`; }).join("");
+  const confId = "s" + (num + 1);
+  const confToc = confidence.length ? `<a href="#${confId}"><span>${String(num + 1).padStart(2, "0")}</span>Confidence</a>` : "";
+
+  let body = ""; num = 0;
+  sections.forEach(sec => {
+    num++;
+    body += `<section class="src-section" id="s${num}">
+      <div class="sec-head"><span class="sec-num">${String(num).padStart(2, "0")}</span><h2>${esc(sec.title || "")}</h2></div>
+      ${sec.subtitle ? `<p class="sec-sub">${esc(sec.subtitle)}</p>` : ""}
+      ${(sec.papers || []).map(paperHTML).join("")}
+    </section>`;
+  });
+
+  if (confidence.length) {
+    num++;
+    body += `<section class="src-section" id="${confId}">
+      <div class="sec-head"><span class="sec-num">${String(num).padStart(2, "0")}</span><h2>How confident am I</h2></div>
+      <p class="sec-sub">My honest read of each part of the video.</p>
+      <ul class="conf-list">${confidence.map(x => `<li><span class="name">${esc(x.name)}</span><span class="verdict ${esc(x.verdict || "ok")}">${esc(x.label || "")}</span></li>`).join("")}</ul>
+    </section>`;
+  }
+
+  const others = DATA.sources.filter(x => x.slug !== slug).slice(0, 2);
+  const related = others.length ? `<div class="related"><div class="related-head">More source pages</div>${others.map(o => `<a class="src-card" href="#/sources/${esc(o.slug)}"><h3>${esc(o.title)}</h3><p>${esc(o.subtitle || "")}</p></a>`).join("")}</div>` : "";
+
+  app.innerHTML = `
+    <div class="sources-intro">
+      <h1>${esc(s.title)}</h1>
+      ${s.subtitle ? `<p>${esc(s.subtitle)}</p>` : ""}
+      ${s.note ? `<p>${esc(s.note)}</p>` : ""}
+      <div class="reading-time">${rt} min read · ${fmtDate(s.date)}</div>
+      ${yt ? `<div class="post-media" style="margin-top:16px"><iframe src="https://www.youtube.com/embed/${yt}" title="video" allowfullscreen></iframe></div>` : ""}
+      <div class="post-actions"><button class="action-btn" data-act="print-page">Print</button></div>
+    </div>
+    <nav class="toc">${toc}${confToc}</nav>
+    ${body}
+    ${related}
+    <p style="margin-top:24px"><a href="#/sources">← all source pages</a></p>`;
+
+  setupScrollSpy();
+}
+
+function setupScrollSpy() {
+  const tocLinks = $$(".toc a");
+  const sections = $$(".src-section");
+  if (!sections.length) return;
+  const onScroll = () => {
+    const top = window.scrollY + 120;
+    let currentId = null;
+    for (const s of sections) { if (s.offsetTop <= top) currentId = s.id; else break; }
+    tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + currentId));
+  };
+  window.removeEventListener("scroll", onScroll);
+  window.addEventListener("scroll", onScroll);
+  onScroll();
+}
+
+/* ============================================================
+   COMMUNITY
+   ============================================================ */
+function pollHTML(poll, postId) {
+  if (!poll || !poll.options || !poll.options.length) return "";
+  const voteKey = "kaier.vote." + postId;
+  const myVote = localStorage.getItem(voteKey);
+  const closed = poll.closes_at && new Date(poll.closes_at) < new Date();
+
+  return `<div class="poll">
+    <div class="poll-q">${esc(poll.question)}</div>
+    ${poll.options.map(o => `<button class="poll-opt ${myVote === o.id ? "voted" : ""}" data-act="vote" data-post="${esc(postId)}" data-opt="${esc(o.id)}" ${closed || myVote ? "disabled" : ""}>${myVote === o.id ? "✓ " : ""}${esc(o.label)}</button>`).join("")}
+    <div class="poll-meta">${closed ? "This poll has closed." : myVote ? "You voted. Vote is stored on this device." : "Vote on this device."}</div>
+  </div>`;
+}
+
+function postHTML(p, single = false) {
+  const yt = youtubeId(p.video_url);
+  const liked = localState.likes().includes(p.id);
+  const saved = localState.bookmarks().includes(p.id);
+  const tags = p.tags || [];
+  return `<article class="post">
+    <div class="post-head">
+      <span class="badge ${p.kind === "sneak_peek" ? "peek" : ""}">${p.kind === "sneak_peek" ? "Sneak peek" : "Announcement"}</span>
+      <span class="post-date">${fmtDate(p.date)}</span>
+    </div>
+    <h2>${single ? esc(p.title) : `<a href="#/community/${esc(p.id)}">${esc(p.title)}</a>`}</h2>
+    ${p.body ? `<div class="post-body">${para(p.body)}</div>` : ""}
+    ${yt ? `<div class="post-media"><iframe src="https://www.youtube.com/embed/${yt}" title="video" allowfullscreen></iframe></div>` : ""}
+    ${p.image_url ? `<div class="post-media"><img src="${esc(p.image_url)}" alt=""></div>` : ""}
+    ${tags.length ? `<div class="tags">${tags.map(t => `<a class="tag-chip" href="#/search?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>` : ""}
+    ${pollHTML(p.poll, p.id)}
+    <div class="post-actions">
+      <button class="action-btn ${liked ? "liked" : ""}" data-act="toggle-like" data-id="${esc(p.id)}">${liked ? "♥" : "♡"} Like</button>
+      <button class="action-btn ${saved ? "saved" : ""}" data-act="toggle-save" data-id="${esc(p.id)}">${saved ? "★" : "☆"} ${saved ? "Saved" : "Save"}</button>
+      <button class="action-btn" data-act="copy-permalink">Copy link</button>
+      ${!single ? `<a class="post-perma" href="#/community/${esc(p.id)}">permalink →</a>` : ""}
+    </div>
+  </article>`;
+}
+
+function renderCommunity() {
+  app.innerHTML = `
+    <div class="sources-intro">
+      <h1>Community</h1>
+      <p>Announcements, sneak peeks, and the occasional poll.</p>
+    </div>
+    <div style="margin-top:24px">
+      ${DATA.community.length ? DATA.community.map(p => postHTML(p)).join("") : '<div class="empty">Nothing posted yet.</div>'}
+    </div>`;
+}
+
+function renderPost(id) {
+  const p = DATA.community.find(x => x.id === id);
+  if (!p) return render404();
+  app.innerHTML = `
+    ${postHTML(p, true)}
+    <p style="margin-top:24px"><a href="#/community">← back to community</a></p>`;
+}
+
+/* ============================================================
+   STATUS
+   ============================================================ */
+function renderStatusList() {
+  // if only one, jump straight to it
+  if (DATA.status.length === 1) return renderStatus(DATA.status[0].slug);
+  app.innerHTML = `
+    <div class="sources-intro">
+      <h1>Status</h1>
+      <p>Where I am on the current video.</p>
+    </div>
+    <div style="margin-top:24px">
+      ${DATA.status.length ? DATA.status.map(s => `
+        <a class="src-card" href="#/status/${esc(s.slug)}">
+          <h3>${esc(s.title)}</h3>
+          <p>${esc(s.body || "").slice(0, 140)}${(s.body || "").length > 140 ? "…" : ""}</p>
+          <div class="meta">${fmtDate(s.date)}${s.status ? " · " + esc(s.status) : ""}${typeof s.progress === "number" ? " · " + s.progress + "% complete" : ""}</div>
+        </a>`).join("") : '<div class="empty">No status updates yet.</div>'}
+    </div>`;
+}
+
+function renderStatus(slug) {
+  const s = DATA.status.find(x => x.slug === slug);
+  if (!s) return render404();
+  const checklist = s.checklist || [];
+  app.innerHTML = `
+    <div class="sources-intro">
+      <h1>${esc(s.title)}</h1>
+      <p>${esc(s.body || "")}</p>
+      <div class="reading-time">${fmtDate(s.date)}${s.status ? " · " + esc(s.status) : ""}</div>
+    </div>
+    ${typeof s.progress === "number" ? `
+      <div class="progress-display"><div class="progress-fill" style="width:${Math.max(0, Math.min(100, s.progress))}%"></div></div>
+      <div class="progress-label">${s.progress}% complete</div>` : ""}
+    ${checklist.length ? `
+      <ul class="checklist">
+        ${checklist.map(item => `<li class="${item.done ? "done" : ""}"><span class="mark">${item.done ? "✓" : "○"}</span><span class="label">${esc(item.label)}</span></li>`).join("")}
+      </ul>` : ""}
+    ${s.image_url ? `<div class="post-media" style="margin-top:20px"><img src="${esc(s.image_url)}" alt=""></div>` : ""}
+    ${youtubeId(s.video_url) ? `<div class="post-media" style="margin-top:20px"><iframe src="https://www.youtube.com/embed/${youtubeId(s.video_url)}" title="video" allowfullscreen></iframe></div>` : ""}
+    ${DATA.status.length > 1 ? `<p style="margin-top:24px"><a href="#/status">← all status updates</a></p>` : `<p style="margin-top:24px"><a href="#/">← home</a></p>`}`;
+}
+
+/* ============================================================
+   EXCLUSIVE
+   ============================================================ */
+function renderExclusiveList() {
+  if (DATA.exclusive.length === 1) return renderExclusive(DATA.exclusive[0].slug);
+  app.innerHTML = `
+    <div class="sources-intro">
+      <h1>Exclusive</h1>
+      <p>Behind the scenes and other extras.</p>
+    </div>
+    <div style="margin-top:24px">
+      ${DATA.exclusive.length ? DATA.exclusive.map(e => `
+        <a class="src-card" href="#/exclusive/${esc(e.slug)}">
+          <h3>${esc(e.title)}</h3>
+          <p>${esc(e.body || "").slice(0, 140)}${(e.body || "").length > 140 ? "…" : ""}</p>
+          <div class="meta">${fmtDate(e.date)}</div>
+        </a>`).join("") : '<div class="empty">Nothing exclusive yet.</div>'}
+    </div>`;
+}
+
+function renderExclusive(slug) {
+  const e = DATA.exclusive.find(x => x.slug === slug);
+  if (!e) return render404();
+  const yt = youtubeId(e.video_url);
+  app.innerHTML = `
+    <div class="sources-intro">
+      <h1>${esc(e.title)}</h1>
+      <div class="reading-time">${fmtDate(e.date)}</div>
+    </div>
+    ${e.body ? `<div class="post-body" style="margin-top:16px">${para(e.body)}</div>` : ""}
+    ${yt ? `<div class="post-media" style="margin-top:16px"><iframe src="https://www.youtube.com/embed/${yt}" title="video" allowfullscreen></iframe></div>` : ""}
+    ${e.image_url ? `<div class="post-media" style="margin-top:16px"><img src="${esc(e.image_url)}" alt=""></div>` : ""}
+    ${DATA.exclusive.length > 1 ? `<p style="margin-top:24px"><a href="#/exclusive">← all exclusive</a></p>` : `<p style="margin-top:24px"><a href="#/">← home</a></p>`}`;
+}
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+function renderSearch(q) {
+  const query = q.trim().toLowerCase();
+  let postHits = [], sourceHits = [], paperHits = [], otherHits = [];
+
+  if (query) {
+    postHits = DATA.community.filter(p => (p.title || "").toLowerCase().includes(query) || (p.body || "").toLowerCase().includes(query) || (p.tags || []).some(t => t.toLowerCase().includes(query)));
+    otherHits = [
+      ...DATA.status.filter(s => (s.title || "").toLowerCase().includes(query) || (s.body || "").toLowerCase().includes(query)).map(s => ({ href: `#/status/${esc(s.slug)}`, title: s.title, sub: s.body || "" })),
+      ...DATA.exclusive.filter(e => (e.title || "").toLowerCase().includes(query) || (e.body || "").toLowerCase().includes(query)).map(e => ({ href: `#/exclusive/${esc(e.slug)}`, title: e.title, sub: e.body || "" }))
+    ];
+    for (const s of DATA.sources) {
+      if ((s.title || "").toLowerCase().includes(query) || (s.subtitle || "").toLowerCase().includes(query)) sourceHits.push(s);
+      for (const sec of (s.sections || [])) for (const p of (sec.papers || [])) {
+        if ((p.title || "").toLowerCase().includes(query) || (p.note || "").toLowerCase().includes(query) || (p.byline || "").toLowerCase().includes(query) || (p.venue || "").toLowerCase().includes(query)) paperHits.push({ paper: p, source: s });
+      }
+    }
+  }
+
+  const total = postHits.length + sourceHits.length + paperHits.length + otherHits.length;
+  app.innerHTML = `
+    <div class="sources-intro"><h1>Search</h1><p>Find papers, posts and pages.</p></div>
+    <form class="search-box" data-act="search-form">
+      <div class="search-input-wrap"><input type="search" name="q" placeholder="Search everything…" value="${esc(q)}" autofocus></div>
+    </form>
+    ${query ? `<p class="hint" style="margin-top:16px">${total} result${total === 1 ? "" : "s"} for "${esc(q)}"</p>` : ""}
+    ${!query ? "" : total === 0 ? '<div class="empty">Nothing found.</div>' : `
+      ${postHits.length ? `<div class="search-section-head">Community posts</div>${postHits.map(p => `<a class="search-result" href="#/community/${esc(p.id)}"><h3>${highlight(p.title, q)}</h3><p>${highlight((p.body || "").slice(0, 160), q)}${(p.body || "").length > 160 ? "…" : ""}</p></a>`).join("")}` : ""}
+      ${otherHits.length ? `<div class="search-section-head">Status &amp; exclusive</div>${otherHits.map(x => `<a class="search-result" href="${x.href}"><h3>${highlight(x.title, q)}</h3><p>${highlight((x.sub || "").slice(0, 160), q)}</p></a>`).join("")}` : ""}
+      ${sourceHits.length ? `<div class="search-section-head">Source pages</div>${sourceHits.map(s => `<a class="search-result" href="#/sources/${esc(s.slug)}"><h3>${highlight(s.title, q)}</h3><p>${highlight(s.subtitle || "", q)}</p></a>`).join("")}` : ""}
+      ${paperHits.length ? `<div class="search-section-head">Papers</div>${paperHits.map(x => `<a class="search-result" href="#/sources/${esc(x.source.slug)}"><h3>${highlight(x.paper.title, q)}</h3><p>${highlight(x.paper.note || "", q)}</p></a>`).join("")}` : ""}
+    `}`;
+
+  const form = $('form[data-act="search-form"]');
+  if (form) form.addEventListener("submit", e => {
+    e.preventDefault();
+    const v = new FormData(form).get("q").trim();
+    location.hash = v ? `#/search?q=${encodeURIComponent(v)}` : "#/search";
+  });
+}
+
+/* ============================================================
+   SAVED
+   ============================================================ */
+function renderSaved() {
+  const ids = localState.bookmarks();
+  const saved = DATA.community.filter(p => ids.includes(p.id));
+  app.innerHTML = `
+    <div class="sources-intro"><h1>Saved</h1><p>Community posts you've bookmarked. Stored in this browser.</p></div>
+    <div style="margin-top:24px">
+      ${saved.length ? saved.map(p => postHTML(p)).join("") : '<div class="empty">Nothing saved yet. Hit the ☆ button on any post.</div>'}
+    </div>`;
+}
+
+/* ============================================================
+   404
+   ============================================================ */
+function render404() {
+  app.innerHTML = `<div class="not-found"><h1>404</h1><p>That page doesn't exist. Or maybe it moved. Hard to say.</p><a class="btn primary" href="#/">Back home</a></div>`;
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+
+  if (act === "open-search") { location.hash = "#/search"; setTimeout(() => { const inp = document.querySelector('input[name="q"]'); if (inp) inp.focus(); }, 150); return; }
+  if (act === "toggle-theme") { toggleTheme(); return; }
+  if (act === "print-page") { window.print(); return; }
+
+  if (act === "vote") {
+    e.preventDefault();
+    const postId = el.dataset.post, optId = el.dataset.opt;
+    localStorage.setItem("kaier.vote." + postId, optId);
+    toast("Vote saved on this device");
+    route();
+    return;
+  }
+
+  if (act === "toggle-like") {
+    e.preventDefault();
+    const id = el.dataset.id;
+    const arr = localState.likes();
+    const i = arr.indexOf(id);
+    if (i > -1) { arr.splice(i, 1); toast("Unliked"); } else { arr.push(id); toast("Liked"); }
+    localState.saveLikes(arr);
+    route();
+    return;
+  }
+
+  if (act === "toggle-save") {
+    e.preventDefault();
+    const id = el.dataset.id;
+    const arr = localState.bookmarks();
+    const i = arr.indexOf(id);
+    if (i > -1) { arr.splice(i, 1); toast("Removed from saved"); } else { arr.push(id); toast("Saved"); }
+    localState.saveBookmarks(arr);
+    route();
+    return;
+  }
+
+  if (act === "copy-permalink") {
+    e.preventDefault();
+    try { await navigator.clipboard.writeText(location.href); toast("Link copied"); }
+    catch { toast("Copy failed"); }
+    return;
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !isTyping(e.target)) { e.preventDefault(); location.hash = "#/search"; setTimeout(() => { const inp = document.querySelector('input[name="q"]'); if (inp) inp.focus(); }, 150); }
+});
+
+window.addEventListener("scroll", () => {
+  const bar = $("#progress-bar");
+  if (bar) {
+    const h = document.documentElement;
+    const top = h.scrollTop, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = max > 0 ? Math.min(100, (top / max) * 100) + "%" : "0%";
+  }
+  const btn = $("#back-to-top");
+  if (btn) btn.classList.toggle("show", window.scrollY > 400);
+}, { passive: true });
+
+$("#back-to-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot() {
+  const app = $("#app");
+  await loadAll();
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
