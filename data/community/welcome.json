@@ -1,0 +1,19 @@
+{
+  "id": "welcome",
+  "kind": "announcement",
+  "title": "New video is up: Why Blueberries Aren't Actually Blue",
+  "date": "2024-11-01",
+  "body": "Took me three weeks and about forty papers. The sources page is live with every single one of them, including the two things I got wrong.\n\nNext video is about something that's been sitting in my notes for months. Sneak peek coming soon.",
+  "image_url": "",
+  "video_url": "",
+  "tags": ["blueberry", "structural-color"],
+  "poll": {
+    "question": "What should the next video be about?",
+    "closes_at": null,
+    "options": [
+      { "id": "sky", "label": "Why the sky is blue (but not on Mars)" },
+      { "id": "bubbles", "label": "The weird physics of soap bubbles" },
+      { "id": "plants", "label": "How plants 'talk' to each other" }
+    ]
+  }
+}
