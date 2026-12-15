@@ -1,15 +1,15 @@
 {
   "slug": "next-video",
-  "title": "Next video: The Weird Physics of Soap Bubbles",
+  "title": "Next video: ???",
   "status": "in progress",
-  "progress": 45,
-  "date": "2024-11-15",
-  "body": "Researching thin-film interference and trying to figure out how to film it without it looking like a school science project.",
+  "progress": 27,
+  "date": "2026-10-09",
+  "body": "Just finished script writing and researching, currently polishing the script and planning filming",
   "checklist": [
     { "label": "Research", "done": true },
     { "label": "Script", "done": true },
-    { "label": "Filming", "done": false },
-    { "label": "Editing", "done": false },
-    { "label": "Thumbnail", "done": false }
+    { "label": "Filming", "planning": false },
+    { "label": "Editing", "not yet": false },
+    { "label": "Thumbnail", "planned": false }
   ]
 }
